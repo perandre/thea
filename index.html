@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#ff4fa3">
 <link rel="manifest" href="manifest.json">
@@ -708,7 +709,7 @@
 </div>
 
 <script>
-const VERSION = 7;   // bump on every release — shows on the loader + studio corner
+const VERSION = 8;   // bump on every release — shows on the loader + studio corner
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'v' + VERSION);
 
 /* ============ DATA ============ */
@@ -1310,7 +1311,7 @@ const SCENES = {
   },
   cafe: {id:'cafe', name:'🧁 Stardust Café', env:'env-cafe', max:18, exitTo:'grove', sound:'amb-cafe',
    items:[{x:56,y:6},{x:88,y:14}],
-   npc:{e:'🐰',name:'Kanel',x:80,y:10,s:14,snd:'cute',lines:[
+   npc:{img:'npc-kanel',name:'Kanel',x:82,y:8,s:26,snd:'cute',lines:[
      'Velkommen til Stardust! 🧁','Milkshaken er magisk i dag! 🥤✨','Du lukter jordbær og stjerner! 🍓']},
    amb:[{x:10,y:70},{x:90,y:75},{x:50,y:85}],
    hots:[
@@ -1323,7 +1324,7 @@ const SCENES = {
   },
   butikk: {id:'butikk', name:'💎 Diamond & Velvet', env:'env-store', max:26, exitTo:'grove',
    items:[{x:50,y:5},{x:66,y:18}],
-   npc:{e:'💁‍♀️',name:'Sofia',x:58,y:14,s:14,lines:[
+   npc:{img:'npc-sofia',name:'Sofia',x:58,y:12,s:34,lines:[
      'Velkommen! Prøv alt du vil! 💖','Nye kjoler på stativet der! ✨','Du har SÅ god smak!']},
    amb:[{x:60,y:78},{x:22,y:72}],
    hots:[
@@ -1351,7 +1352,7 @@ const SCENES = {
      {e:'🦆',x:38,y:28,s:6},
    ],
    items:[{x:42,y:8},{x:58,y:27},{x:80,y:7},{x:28,y:22,e:'🌷'},{x:63,y:15,e:'🌷'}],
-   npc:{e:'🦄',name:'Stjerne',x:14,y:7,s:20,snd:'neigh',lines:[
+   npc:{img:'npc-stjerne',name:'Stjerne',x:16,y:6,s:30,snd:'neigh',lines:[
      'Wow! Du glitrer mer enn hornet mitt! ✨','Vil du ri på regnbuen min? 🌈','Knegg! Så fin du er i dag! 💜']},
   },
   strand: {id:'strand', name:'🏖️ Stranden', sound:'amb-strand',
@@ -1377,6 +1378,10 @@ const SCENES = {
   },
 };
 const STRIP = ['grove','park','strand','slott'];   // places linked by the edge arrows
+// hotspot text labels: doors by destination, actions by what they do
+const DOOR_LABELS = {butikk:'Butikk', sminke:'Sminke', cafe:'Kafé'};
+const ACT_LABELS = {rack:'Skift antrekk', mirror:'Speil', wish:'Ønskebrønn',
+  shake:'Milkshake', door:'Bakeriet', exit:'Tilbake', home:'Hjem'};
 
 const town = $('town'), sceneEl = $('scene'), walker = $('walker'), flipEl = $('flip');
 let cur = 'grove', curP = SCENES.grove, pos = {x:50, y:12}, walkTimer = null;
@@ -1642,13 +1647,15 @@ function showScene(id, from){
       ne.onclick = () => walkTo(n.x + (pos.x < n.x ? -10 : 10), Math.min(n.y, 30), greetNpc);
       sceneEl.appendChild(ne);
     }
+    // painted scenes hide the object's emoji badge, so a text label names each hotspot
+    // (what it does) — clear without the floating-emoji clutter
     (p.hots || []).forEach(h => {
+      const label = h.to ? DOOR_LABELS[h.to] : ACT_LABELS[h.act];
       const d = document.createElement('div');
-      d.className = 'hot' + (h.badge ? '' : ' subtle');
+      d.className = 'hot' + (label ? '' : ' subtle');
       d.style.cssText = `left:${h.x}%;bottom:${h.y}%;width:${h.w}%;height:${h.h}%`;
-      // painted scenes already show the object → skip the floating emoji badge, keep the glow
-      if (h.badge && !photo) d.innerHTML = `<span class="hotbadge">${h.badge}</span>`;
-      if (h.to){ d.classList.add('door'); d.insertAdjacentHTML('beforeend', '<span class="hotlabel">Gå inn</span>'); }
+      if (h.to) d.classList.add('door');
+      if (label) d.insertAdjacentHTML('beforeend', `<span class="hotlabel">${label}</span>`);
       d.onclick = () => (p.closeup || !h.walk) ? doHot(h) : walkTo(h.walk[0], h.walk[1], () => doHot(h));
       sceneEl.appendChild(d);
     });

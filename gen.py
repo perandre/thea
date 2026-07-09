@@ -82,6 +82,24 @@ JOBS = [
    'DIFFERENT character: an elegant young princess with golden-blonde hair in an updo, a sparkling '
    'tiara, a luxurious pastel-pink-and-gold ball gown with puffed sleeves and jewels, and long '
    'white gloves, in a regal graceful standing pose. Full body visible, no text, no watermark.', None),
+  ('npc-sofia.png', 'base.png',
+   'Keep the EXACT art style, glossy storybook toy-doll rendering, large expressive eyes, framing, '
+   'proportions and flat light-gray studio background of the attached reference doll — but draw a '
+   'DIFFERENT character: a friendly fashion-boutique stylist girl with a sleek dark bob, a chic '
+   'modern outfit (a tailored blazer over a dress), a warm welcoming smile and one hand raised in a '
+   'friendly wave, standing full-body. Full body visible, no text, no watermark.', None),
+  ('npc-kanel.png', 'base.png',
+   'Use the attached image ONLY as an art-style reference (glossy storybook toy rendering, soft '
+   'lighting, flat light-gray studio background). Draw a cute fluffy toy bunny character and NO '
+   'humans: a soft cream-white rabbit standing upright on two legs, big friendly dark eyes, long '
+   'ears, wearing a tiny pastel-pink café apron and bow, adorable happy expression. Whole body '
+   'centered on a flat light-gray studio background. No text, no watermark.', None),
+  ('npc-stjerne.png', 'base.png',
+   'Use the attached image ONLY as an art-style reference (glossy storybook toy rendering, soft '
+   'lighting, flat light-gray studio background). Draw a cute magical baby unicorn and NO humans: '
+   'a fluffy white body, pastel pink-and-purple mane and tail, a shimmering rainbow horn, big '
+   'sparkly eyes, standing full body facing forward, adorable. Whole body centered on a flat '
+   'light-gray studio background. No text, no watermark.', None),
 ]
 
 # optional filter: `python3 gen.py look-08 look-10` regenerates only those
