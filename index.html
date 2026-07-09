@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ff4fa3">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Theas Motestudio ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,900&family=Quicksand:wght@500;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#ff4fa3; --deep:#b02772; --blush:#ffd9ec;
+    --cream:#fff6fa; --gold:#f0b83d; --ink:#5a1740;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:'Quicksand',sans-serif;color:var(--ink);
+    user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    /* backdrop image first; if assets/backdrop.png is missing, the CSS scene below shows */
+    background:
+      url('assets/backdrop.png') center/cover no-repeat,
+      radial-gradient(ellipse 60% 50% at 30% 28%, #ffe3f2 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 78% 18%, #ffe9c9 0%, transparent 70%),
+      linear-gradient(180deg,#ffd2e8 0%, #ffc3e1 54%, #e195c2 55%, #f2c3dc 74%, #f9d6e8 100%);
+  }
+  button{font-family:inherit;border:none;cursor:pointer;background:none;color:inherit}
+
+  #app{display:flex;height:100dvh}
+
+  /* ================= STUDIO ================= */
+  #stage{flex:1;position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+  #title{
+    position:absolute;top:max(10px,env(safe-area-inset-top));left:22px;z-index:6;
+    font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+    font-size:clamp(24px,3.6vw,42px);color:var(--deep);
+    text-shadow:0 2px 0 #fff,0 6px 18px rgba(176,39,114,.35);pointer-events:none;
+  }
+  #title span{color:var(--gold);text-shadow:0 2px 0 #fff,0 6px 18px rgba(240,184,61,.5)}
+  #hud{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;z-index:6;display:flex;gap:8px;align-items:center}
+  .chip{background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-radius:999px;
+    padding:7px 14px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(176,39,114,.2)}
+  #mute,#zoombtn{font-size:18px;line-height:1}
+  #zoombtn.on{outline:3px solid var(--gold)}
+
+  /* CSS dressing-room décor (hidden if a real backdrop.png exists) */
+  .decor{position:absolute;pointer-events:none}
+  #arch{
+    left:50%;bottom:9%;transform:translateX(-50%);
+    width:min(44vh,40vw);height:78%;z-index:0;
+    border:7px solid var(--gold);border-bottom:none;
+    border-radius:999px 999px 0 0;
+    background:radial-gradient(ellipse at 50% 20%, #fff5fb 0%, #ffdff0 55%, #ffc9e5 100%);
+    box-shadow:inset 0 0 40px rgba(255,255,255,.9), 0 10px 40px rgba(176,39,114,.25);
+  }
+  #arch::after{content:'';position:absolute;inset:8px;border-radius:inherit;
+    border:2px dashed rgba(240,184,61,.5)}
+  .glow{width:16vmin;height:16vmin;border-radius:50%;filter:blur(18px);opacity:.7;
+    background:radial-gradient(circle,#fff2b8 0%,transparent 70%)}
+  body.has-backdrop .decor{display:none}
+
+  #lookname{
+    position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:5;
+    background:rgba(255,255,255,.88);backdrop-filter:blur(8px);
+    border:2px solid var(--blush);border-radius:999px;
+    padding:8px 26px;font-weight:700;font-size:clamp(15px,2vw,19px);color:var(--deep);
+    box-shadow:0 8px 24px rgba(176,39,114,.25);white-space:nowrap;
+  }
+
+  #dollSlot{position:relative;z-index:2;height:84%;display:flex;align-items:flex-end;justify-content:center}
+  #doll{
+    position:relative;height:100%;aspect-ratio:768/1376;
+    container-type:size;
+    filter:drop-shadow(0 14px 16px rgba(120,20,80,.3));
+    transition:transform .6s cubic-bezier(.5,0,.3,1);transform-origin:50% 12%;
+  }
+  #doll.zoom{transform:scale(2.6) translateY(6%)}
+  #doll img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:bottom}
+  #doll.pop{animation:pop .55s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pop{0%{transform:scale(.85);opacity:0}60%{transform:scale(1.05);opacity:1}100%{transform:scale(1)}}
+  .acc{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;
+    text-shadow:0 3px 8px rgba(90,23,64,.3);animation:accIn .4s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes accIn{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) scale(1)}}
+  .aura{animation:float 4s ease-in-out infinite}
+  .mk{position:absolute;transform:translate(-50%,-50%);z-index:2;pointer-events:none;
+    mix-blend-mode:multiply;border-radius:50%}
+
+  .amb{position:absolute;font-size:22px;opacity:.5;animation:float 7s ease-in-out infinite;pointer-events:none;z-index:1}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-26px) rotate(10deg)}}
+
+  .spark{position:absolute;z-index:9;pointer-events:none;font-size:24px;animation:burst .9s ease-out forwards}
+  @keyframes burst{
+    0%{transform:translate(0,0) scale(.4) rotate(0);opacity:1}
+    100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(220deg);opacity:0}
+  }
+
+  /* ================= WARDROBE PANEL ================= */
+  #wardrobe{
+    width:min(380px,38vw);height:100%;display:flex;flex-direction:column;z-index:4;
+    background:linear-gradient(180deg,rgba(255,255,255,.93),rgba(255,236,246,.93));
+    backdrop-filter:blur(14px);
+    border-left:3px solid #fff;box-shadow:-12px 0 40px rgba(176,39,114,.18);
+  }
+  #challenge{
+    margin:max(12px,env(safe-area-inset-top)) 14px 4px;padding:10px 14px;border-radius:16px;
+    background:linear-gradient(120deg,#fff2c9,#ffe3f2);border:2px solid var(--gold);
+    font-size:13.5px;font-weight:700;box-shadow:0 4px 12px rgba(240,184,61,.3);flex-shrink:0;
+  }
+  #challenge b{color:var(--deep)}
+  #panelScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
+  #wardrobe h2{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+    color:var(--deep);font-size:clamp(18px,2.2vw,24px);padding:10px 18px 6px;
+    display:flex;align-items:center;gap:8px;
+  }
+  #toast{font-size:12px;color:#fff;background:var(--deep);border-radius:999px;padding:3px 10px;
+    opacity:0;transition:opacity .3s;font-family:'Quicksand',sans-serif;font-style:normal;font-weight:700}
+  #toast.show{opacity:1}
+  #rack{
+    padding:2px 14px 8px;
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;
+    grid-auto-rows:max-content; /* Chrome under-measures auto rows here */
+  }
+  .card{
+    position:relative;background:#fff;border-radius:20px;overflow:hidden;cursor:pointer;
+    box-shadow:0 6px 16px rgba(176,39,114,.15);
+    transition:transform .18s;text-align:center;outline:3px solid transparent;
+  }
+  .card:active{transform:scale(.93)}
+  .card.on{outline-color:var(--gold);box-shadow:0 8px 22px rgba(240,184,61,.45)}
+  .card.locked{opacity:.65;filter:saturate(.5)}
+  /* fixed height: aspect-ratio is ignored during grid row sizing inside buttons */
+  .thumb{height:150px;display:flex;align-items:center;justify-content:center;
+    font-size:40px;position:relative;overflow:hidden}
+  .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+  .card b{display:block;padding:7px 6px 9px;font-size:clamp(11px,1.4vw,14px);color:var(--ink)}
+  .card.on b::after{content:' ✓';color:var(--gold)}
+  .card .lock{position:absolute;top:8px;right:8px;font-size:18px;z-index:2}
+
+  #accbar{display:flex;gap:8px;padding:4px 14px 8px;flex-wrap:wrap}
+  .accbtn{
+    position:relative;width:54px;height:54px;border-radius:16px;font-size:26px;background:#fff;
+    box-shadow:0 4px 12px rgba(176,39,114,.15);outline:3px solid transparent;
+    transition:transform .15s;
+  }
+  .accbtn:active{transform:scale(.88)}
+  .accbtn.on{outline-color:var(--pink);background:var(--blush)}
+  .accbtn .price{
+    position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);
+    background:var(--deep);color:#fff;font-size:10px;font-weight:700;
+    border-radius:999px;padding:1px 7px;white-space:nowrap;
+  }
+  .accbtn.forsale{filter:grayscale(.4);opacity:.85}
+  @keyframes wiggle{0%,100%{rotate:0deg}25%{rotate:-6deg}75%{rotate:6deg}}
+  .wiggle{animation:wiggle .3s 2}
+
+  .mkrow{display:flex;align-items:center;gap:7px;padding:3px 18px 7px;flex-wrap:wrap}
+  .mkrow small{width:86px;font-weight:700;font-size:12.5px;color:var(--deep)}
+  .dot{
+    width:32px;height:32px;border-radius:50%;border:3px solid #fff;cursor:pointer;
+    box-shadow:0 3px 8px rgba(176,39,114,.3);transition:transform .15s;flex-shrink:0;
+  }
+  .dot:active{transform:scale(.85)}
+  .dot.on{outline:3px solid var(--gold)}
+  .dot.none{background:#fff;position:relative}
+  .dot.none::after{content:'✕';position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;color:#c99;font-weight:700;font-size:14px}
+
+  #btnrow{display:flex;gap:10px;margin:8px 14px calc(14px + env(safe-area-inset-bottom));flex-shrink:0}
+  #btnrow button{padding:15px 6px;border-radius:999px;font-weight:700;color:#fff}
+  #showbtn{
+    flex:1.5;font-size:clamp(15px,2vw,19px);
+    background:linear-gradient(120deg,var(--pink),#ff2d8f 60%,var(--gold));
+    box-shadow:0 8px 24px rgba(255,45,143,.45), inset 0 -3px 0 rgba(0,0,0,.12);
+    animation:throb 2.2s ease-in-out infinite;
+  }
+  #townbtn{
+    flex:1;font-size:clamp(14px,1.8vw,17px);
+    background:linear-gradient(120deg,#8657d8,#5f35b5);
+    box-shadow:0 8px 24px rgba(134,87,216,.45), inset 0 -3px 0 rgba(0,0,0,.12);
+  }
+  @keyframes throb{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  #btnrow button:active{transform:scale(.95)}
+
+  /* ================= RUNWAY ================= */
+  #runway{
+    position:fixed;inset:0;z-index:20;display:none;overflow:hidden;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 0%, #4a1140 0%, #2a0824 55%, #1b0517 100%);
+  }
+  #runway.open{display:block}
+  #catwalk{
+    position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;height:58%;
+    background:linear-gradient(180deg,#ff6db4 0%, #ff9dcd 30%, #ffc9e3 100%);
+    clip-path:polygon(41% 0, 59% 0, 92% 100%, 8% 100%);
+    box-shadow:0 -10px 60px rgba(255,109,180,.5);
+  }
+  #catwalk::after{content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(180deg,transparent 0 12%,rgba(255,255,255,.28) 12% 12.8%)}
+  .spot{position:absolute;top:-4%;width:26vmax;height:70vmax;opacity:.32;pointer-events:none;
+    background:linear-gradient(180deg,#fff8c9 0%,transparent 65%);
+    clip-path:polygon(46% 0, 54% 0, 100% 100%, 0 100%);transform-origin:top center;
+    animation:sway 3.4s ease-in-out infinite alternate}
+  @keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+  #hint{
+    position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:7;
+    color:#ffd9ec;font-weight:700;font-size:clamp(14px,2vw,20px);
+    text-shadow:0 2px 12px rgba(0,0,0,.6);animation:throb 1.4s ease-in-out infinite;
+    pointer-events:none;white-space:nowrap;
+  }
+  #runwaySlot{
+    position:absolute;bottom:7%;left:50%;height:72%;z-index:3;
+    transform:translateX(-50%);
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  #runwaySlot.walking{animation:walkin 5.2s cubic-bezier(.3,.6,.4,1) forwards}
+  @keyframes walkin{
+    0%{transform:translateX(-50%) translateY(-52%) scale(.34);opacity:0}
+    12%{opacity:1}
+    100%{transform:translateX(-50%) translateY(0) scale(1)}
+  }
+  #runwaySlot.walking #doll{animation:strut .62s ease-in-out infinite alternate}
+  @keyframes strut{from{transform:rotate(-2.2deg) translateY(0)}to{transform:rotate(2.2deg) translateY(-1.6%)}}
+  #runwaySlot #doll{-webkit-box-reflect:below -6% linear-gradient(transparent 62%,rgba(255,255,255,.25))}
+  #audience{
+    position:absolute;bottom:8px;left:0;right:0;z-index:5;display:flex;justify-content:space-around;
+    font-size:clamp(26px,4.5vw,44px);pointer-events:none;
+  }
+  #audience span{animation:cheer .55s ease-in-out infinite alternate}
+  #audience span:nth-child(2n){animation-delay:.28s}
+  @keyframes cheer{from{transform:translateY(0)}to{transform:translateY(-14px)}}
+  .flash{position:absolute;z-index:6;width:14vmin;height:14vmin;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,#fff 0%,rgba(255,255,255,.35) 40%,transparent 70%);
+    animation:flashpop .38s ease-out forwards}
+  @keyframes flashpop{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.6);opacity:0}}
+  .heart{position:absolute;z-index:8;pointer-events:none;font-size:30px;
+    animation:heartup 1.1s ease-out forwards}
+  @keyframes heartup{
+    0%{transform:translate(-50%,-50%) scale(.5);opacity:1}
+    100%{transform:translate(-50%,-260%) scale(1.4) rotate(-12deg);opacity:0}
+  }
+  .curtain{position:absolute;top:0;bottom:0;width:56%;z-index:10;
+    background:repeating-linear-gradient(90deg,#c2185b 0 6%,#8e0f42 6% 12%);
+    box-shadow:inset 0 -40px 60px rgba(0,0,0,.4);transition:transform 1.6s cubic-bezier(.6,0,.3,1)}
+  #curtL{left:-3%}#curtR{right:-3%}
+  #runway.open.go #curtL{transform:translateX(-105%)}
+  #runway.open.go #curtR{transform:translateX(105%)}
+
+  #result{
+    position:absolute;inset:0;z-index:12;display:none;flex-direction:column;
+    align-items:center;justify-content:center;gap:14px;
+    background:rgba(40,6,34,.55);backdrop-filter:blur(6px);text-align:center;
+  }
+  #result.show{display:flex}
+  #result h2{
+    font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+    font-size:clamp(38px,8vw,84px);color:#fff;
+    text-shadow:0 4px 0 var(--deep),0 12px 40px rgba(255,79,163,.8);
+    animation:pop .6s cubic-bezier(.34,1.56,.64,1);
+  }
+  #stars{font-size:clamp(34px,6vw,60px)}
+  #stars span{display:inline-block;animation:pop .5s cubic-bezier(.34,1.56,.64,1) backwards}
+  #stars span:nth-child(2){animation-delay:.25s}
+  #stars span:nth-child(3){animation-delay:.5s}
+  #bonus{color:#ffe27a;font-weight:700;font-size:clamp(16px,2.5vw,24px);min-height:1.4em;
+    text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .bigbtn{
+    padding:14px 30px;border-radius:999px;font-size:clamp(15px,2vw,19px);font-weight:700;color:#fff;
+    background:linear-gradient(120deg,var(--pink),#ff2d8f);box-shadow:0 8px 24px rgba(255,45,143,.5);
+  }
+  .bigbtn.alt{background:linear-gradient(120deg,#8657d8,#5f35b5)}
+  .bigbtn.ghost{background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.6)}
+  .bigbtn:active{transform:scale(.94)}
+  .confetti{position:absolute;top:-4vh;z-index:11;pointer-events:none;border-radius:3px;
+    animation:fall 2.6s linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  /* ================= TOWN (2.5D walk mode) ================= */
+  #town{position:fixed;inset:0;z-index:15;display:none;overflow:hidden;background:#ffd2e8}
+  #town.open{display:block}
+  #scene{position:absolute;inset:0;transition:opacity .3s}
+  #scene.fade{opacity:0}
+  .prop{position:absolute;transform:translateX(-50%);pointer-events:none;line-height:1}
+  .titem,#npcEl{position:absolute;line-height:1;cursor:pointer;
+    animation:bob 3.2s ease-in-out infinite;
+    filter:drop-shadow(0 4px 6px rgba(90,23,64,.4))}
+  #npcEl{animation-duration:5s;filter:drop-shadow(0 6px 12px rgba(90,23,64,.35))}
+  @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-12px)}}
+  .bubble{position:absolute;transform:translateX(-50%);z-index:210;
+    background:rgba(255,255,255,.95);border:2px solid var(--blush);border-radius:18px;
+    padding:9px 16px;font-weight:700;font-size:clamp(13px,2vw,17px);color:var(--deep);
+    box-shadow:0 10px 28px rgba(176,39,114,.35);white-space:nowrap;
+    animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
+  #townhud{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;z-index:220;
+    display:flex;justify-content:space-between;align-items:center;gap:10px}
+  #tplace{font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+    font-size:clamp(20px,3vw,34px);color:var(--deep);
+    text-shadow:0 2px 0 #fff,0 6px 18px rgba(176,39,114,.35);pointer-events:none}
+  #walker{position:absolute;height:46%;aspect-ratio:768/1376;transform-origin:50% 100%}
+  #flip{width:100%;height:100%;transition:transform .28s}
+  #walker.walking #doll{animation:strut .45s ease-in-out infinite alternate}
+  .edge{position:absolute;top:50%;transform:translateY(-50%);z-index:215;font-size:28px;
+    width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);
+    box-shadow:0 6px 18px rgba(176,39,114,.3);animation:throb 2.2s ease-in-out infinite}
+  #goL{left:12px}#goR{right:12px}
+  /* glowing hotspots mapped onto painted doors/racks/products in the env PNGs */
+  .hot{position:absolute;cursor:pointer;z-index:140;border-radius:18px;
+    background:radial-gradient(ellipse at 50% 85%,rgba(255,220,140,.3),transparent 70%);
+    animation:hotpulse 2.6s ease-in-out infinite}
+  .hot.subtle{background:radial-gradient(ellipse,rgba(255,220,140,.22),transparent 70%)}
+  @keyframes hotpulse{0%,100%{opacity:.45}50%{opacity:1}}
+  .hotbadge{position:absolute;left:50%;top:-16px;font-size:clamp(22px,3.4vmin,32px);
+    animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 3px 6px rgba(90,23,64,.4));pointer-events:none}
+  #scene.kb{animation:kb 1.4s ease-out}
+  @keyframes kb{from{transform:scale(1.05)}to{transform:scale(1)}}
+  /* vanity close-up: the live doll's face reflected in the painted mirror */
+  #mirror{position:absolute;left:50.4%;top:39%;width:52%;height:60%;display:none;z-index:150;
+    pointer-events:none;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;
+    box-shadow:0 0 70px rgba(255,238,190,.85), inset 0 0 50px rgba(255,255,255,.3)}
+  #mirror::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.3),transparent 45%)}
+  #mirrorPan{position:absolute;left:50%;top:2%;height:320%;aspect-ratio:768/1376;
+    transform:translateX(-50%) scaleX(-1)}
+  #mirrorPan #doll{height:100%}
+  #town.closeup #walker,#town.closeup .edge{display:none}
+  #town.closeup #mirror{display:block}
+  .mkpop{display:flex;gap:9px;align-items:center}
+  /* boutique rack: bottom sheet of unlocked looks */
+  #racksheet{position:absolute;left:0;right:0;bottom:0;z-index:230;display:flex;gap:10px;
+    padding:12px 14px calc(12px + env(safe-area-inset-bottom));overflow-x:auto;
+    background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-radius:24px 24px 0 0;
+    box-shadow:0 -10px 40px rgba(176,39,114,.25);animation:sheetup .35s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes sheetup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  #racksheet .card{flex:0 0 106px}
+  #racksheet .thumb{height:106px}
+
+  /* ================= PHOTO ================= */
+  #photo{
+    position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+    background:rgba(40,6,34,.6);backdrop-filter:blur(8px);
+  }
+  #photo.show{display:flex}
+  #polaroid{
+    background:#fff;padding:14px 14px 6px;border-radius:8px;transform:rotate(-2.5deg);
+    box-shadow:0 24px 70px rgba(0,0,0,.5);
+    animation:devel 1s cubic-bezier(.34,1.56,.64,1);
+    display:flex;flex-direction:column;align-items:center;
+  }
+  @keyframes devel{0%{transform:rotate(-2.5deg) scale(.3) translateY(30vh);opacity:0}
+    100%{transform:rotate(-2.5deg) scale(1) translateY(0);opacity:1}}
+  #photocanvas{width:min(52vh,74vw);height:auto;border-radius:4px;display:block}
+  #polaroid p{font-family:'Caveat',cursive;font-size:clamp(20px,3vh,30px);color:#444;padding:4px 0 6px}
+  #photobtns{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;
+    display:flex;gap:12px;justify-content:center}
+  #whiteflash{position:fixed;inset:0;z-index:40;background:#fff;pointer-events:none;opacity:0}
+  #whiteflash.go{animation:wf .5s ease-out}
+  @keyframes wf{0%{opacity:1}100%{opacity:0}}
+
+  /* ================= PORTRAIT ================= */
+  @media (orientation:portrait){
+    #app{flex-direction:column}
+    #wardrobe{width:100%;height:46%;border-left:none;border-top:3px solid #fff}
+    #dollSlot{height:88%}
+    #arch{height:70%}
+    .thumb{height:110px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <h1 id="title">Theas <span>Motestudio</span></h1>
+    <div id="hud">
+      <span class="chip">💎 <span id="gems">0</span></span>
+      <button class="chip" id="zoombtn" title="Zoom">🔍</button>
+      <button class="chip" id="mute">🔊</button>
+    </div>
+    <div class="decor" id="arch"></div>
+    <div class="decor glow" style="top:14%;left:10%"></div>
+    <div class="decor glow" style="top:10%;right:12%"></div>
+    <span class="amb" style="top:18%;left:10%">✨</span>
+    <span class="amb" style="top:32%;right:12%;animation-delay:-2s">💖</span>
+    <span class="amb" style="top:62%;left:7%;animation-delay:-4s">✨</span>
+    <span class="amb" style="top:11%;right:32%;animation-delay:-5s">🦋</span>
+    <div id="dollSlot"><div id="doll"><img id="dollimg" alt=""></div></div>
+    <div id="lookname"></div>
+  </div>
+
+  <div id="wardrobe">
+    <div id="challenge"></div>
+    <div id="panelScroll">
+      <h2>Garderobe 👗</h2>
+      <div id="rack"></div>
+      <h2>Tilbehør 💍 <span id="toast"></span></h2>
+      <div id="accbar"></div>
+      <h2>Sminke 💄</h2>
+      <div id="mkrows"></div>
+    </div>
+    <div id="btnrow">
+      <button id="showbtn">✨ Moteshow!</button>
+      <button id="townbtn">🗺️ På tur!</button>
+    </div>
+  </div>
+</div>
+
+<div id="town">
+  <div id="scene"></div>
+  <div id="townhud">
+    <button class="chip" id="homebtn">🏠 Hjem</button>
+    <span id="tplace"></span>
+    <span class="chip">💎 <span id="tgems">0</span></span>
+  </div>
+  <button class="edge" id="goL">⬅️</button>
+  <button class="edge" id="goR">➡️</button>
+  <div id="walker"><div id="flip"></div></div>
+  <div id="mirror"><div id="mirrorPan"></div></div>
+</div>
+
+<div id="runway">
+  <div class="spot" style="left:6%"></div>
+  <div class="spot" style="right:6%;animation-delay:-1.7s"></div>
+  <div id="catwalk"></div>
+  <div id="hint">Trykk for å heie! 💖</div>
+  <div id="runwaySlot"></div>
+  <div id="audience"></div>
+  <div class="curtain" id="curtL"></div>
+  <div class="curtain" id="curtR"></div>
+  <div id="result">
+    <h2 id="yay">FANTASTISK!</h2>
+    <div id="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+    <div id="bonus"></div>
+    <button class="bigbtn" id="againbtn">💃 En gang til!</button>
+    <button class="bigbtn alt" id="photobtn">📸 Ta bilde</button>
+    <button class="bigbtn ghost" id="backbtn">Tilbake til studio</button>
+  </div>
+</div>
+
+<div id="photo">
+  <div id="polaroid">
+    <canvas id="photocanvas" width="840" height="1150"></canvas>
+    <p id="caption"></p>
+  </div>
+  <div id="photobtns">
+    <button class="bigbtn" id="savebtn">💾 Lagre bildet</button>
+    <button class="bigbtn ghost" id="closephoto">Lukk</button>
+  </div>
+</div>
+<div id="whiteflash"></div>
+
+<script>
+/* ============ DATA ============ */
+// Drop new Gemini PNGs into assets/ with these names — they unlock automatically.
+const LOOKS = [
+  {file:'base',    name:'Hverdagskul',    emoji:'👖', c:'#8ec5ff'},
+  {file:'look-01', name:'Prinsessegalla', emoji:'👑', c:'#ff9ecb'},
+  {file:'look-02', name:'Popstjerne',     emoji:'🎤', c:'#c99bff'},
+  {file:'look-03', name:'Ballerina',      emoji:'🩰', c:'#ffc4d6'},
+  {file:'look-04', name:'Sommerfest',     emoji:'🌸', c:'#ffd98e'},
+  {file:'look-05', name:'Rockestjerne',   emoji:'🎸', c:'#a9a9c9'},
+  {file:'look-06', name:'Vinterglam',     emoji:'❄️', c:'#bfe3ff'},
+  {file:'look-07', name:'Rød løper',      emoji:'🌹', c:'#ff8f8f'},
+  {file:'look-08', name:'Festivalstil',   emoji:'🌈', c:'#ffe08a'},
+  {file:'look-09', name:'Superstjerne',   emoji:'⭐', c:'#ffdf6b'},
+  {file:'look-10', name:'Havfruedrøm',    emoji:'🧜‍♀️', c:'#8ff0da'},
+];
+// anchors in % of the doll box — the pose is identical in every image.
+// price > 0 = buy once with gems earned on the runway.
+const ACCS = [
+  {id:'briller', emoji:'🕶️', x:50, y:22.5, s:23, r:0,   price:0},
+  {id:'krone',   emoji:'👑', x:50, y:5.5,  s:22, r:0,   price:0},
+  {id:'sloyfe',  emoji:'🎀', x:67, y:13,   s:13, r:18,  price:0},
+  {id:'veske',   emoji:'👜', x:23, y:61,   s:16, r:-8,  price:0},
+  {id:'fugl',    emoji:'🦋', x:77, y:40,   s:11, r:-14, price:0},
+  {id:'blomst',  emoji:'🌺', x:35, y:14,   s:11, r:-12, price:4},
+  {id:'katt',    emoji:'🐱', x:14, y:90,   s:15, r:0,   price:6},
+  {id:'aura',    emoji:'✨', price:8, aura:[[16,26],[84,22],[10,58],[88,54]]},
+  {id:'enhjorn', emoji:'🦄', x:85, y:87,   s:20, r:0,   price:10},
+];
+const MAKEUP = [
+  {id:'lippe',  label:'Leppestift', colors:['#e8447a','#ff6fa5','#c22550','#ff8d6b','#b05cc9'],
+   blobs:[{x:50,y:28.1,w:7,h:3.4}]},
+  {id:'skygge', label:'Øyenskygge', colors:['#c77df0','#7db8f0','#f0c77d','#8ce0c3','#f07da4'],
+   blobs:[{x:43,y:21.6,w:8,h:3.6},{x:57,y:21.6,w:8,h:3.6}]},
+  {id:'rouge',  label:'Rouge',      colors:['#ff9db5','#ff7d9d','#f0a58c'],
+   blobs:[{x:40,y:26.6,w:8,h:4.6},{x:60,y:26.6,w:8,h:4.6}]},
+];
+const CHALLENGES = [
+  {look:'look-01', text:'Kle deg til det kongelige ballet! 👑'},
+  {look:'look-02', text:'Du skal på scenen – popstjerne-stil! 🎤'},
+  {look:'base',    text:'Avslappet stil-dag – hverdagskul! 👟'},
+];
+const YAY = ['FANTASTISK!','NYDELIG!','STRÅLENDE!','SUPERSTJERNE!','HELT RÅ!','MAGISK!'];
+
+const $ = id => document.getElementById(id);
+const state = {
+  look: null,
+  accs: new Set(JSON.parse(localStorage.getItem('thea-accs') || '[]')),
+  owned: new Set(JSON.parse(localStorage.getItem('thea-owned') || '[]')),
+  makeup: JSON.parse(localStorage.getItem('thea-makeup') || '{}'),
+  gems: +(localStorage.getItem('thea-gems') || 0),
+  muted: localStorage.getItem('thea-mute') === '1',
+};
+const save = () => {
+  localStorage.setItem('thea-accs', JSON.stringify([...state.accs]));
+  localStorage.setItem('thea-owned', JSON.stringify([...state.owned]));
+  localStorage.setItem('thea-makeup', JSON.stringify(state.makeup));
+  localStorage.setItem('thea-gems', state.gems);
+};
+
+/* ============ SOUND (tiny WebAudio synth) ============ */
+let actx;
+function au(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); return actx; }
+function tone(freq, t0, dur, type='sine', vol=.18){
+  const c = au(), o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, c.currentTime + t0);
+  g.gain.exponentialRampToValueAtTime(.001, c.currentTime + t0 + dur);
+  o.connect(g).connect(c.destination);
+  o.start(c.currentTime + t0); o.stop(c.currentTime + t0 + dur + .05);
+}
+function noise(t0, dur, vol=.25, freq=1400){
+  const c = au(), len = c.sampleRate * dur, buf = c.createBuffer(1, len, c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random()*2-1) * (1 - i/len);
+  const s = c.createBufferSource(); s.buffer = buf;
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
+  const g = c.createGain(); g.gain.value = vol;
+  s.connect(f).connect(g).connect(c.destination); s.start(c.currentTime + t0);
+}
+/* real sounds from assets/sfx/*.mp3 (see CREDITS.txt there) — every effect
+   falls back to the WebAudio synth below until its file has loaded */
+const sfx = {};
+['pop','chime','buy','fanfare','cheer','bark','neigh','splash','cute',
+ 'music-studio','music-town','music-runway','amb-park','amb-strand','amb-cafe'].forEach(n => {
+  const a = new Audio();
+  a.addEventListener('canplaythrough', () => {
+    sfx[n] = a;
+    if (n.startsWith('music-') && (musicTimer || musicEl)) startMusic(); // upgrade mid-play
+  }, {once:true});
+  a.preload = 'auto';
+  a.src = 'assets/sfx/' + n + '.mp3';
+});
+function play(n, vol){
+  if (state.muted || !sfx[n]) return false;
+  const a = sfx[n].cloneNode();
+  a.volume = vol; a.play().catch(()=>{});
+  return true;
+}
+const snd = {
+  chime(){ if (play('chime', .5)) return; if(state.muted) return; tone(880,0,.25); tone(1318,.08,.3); },
+  pop(){ if (play('pop', .5)) return; if(state.muted) return; tone(520,0,.12,'triangle',.15); },
+  buy(){ if (play('buy', .6)) return; if(state.muted) return; [659,880,1318].forEach((f,i)=>tone(f,i*.07,.2,'triangle',.18)); },
+  no(){ if(state.muted) return; tone(220,0,.15,'square',.08); tone(180,.12,.2,'square',.08); },
+  shutter(){ if(state.muted) return; noise(0,.07,.4,3000); tone(220,0,.05,'square',.08); },
+  clap(){ if(state.muted) return; noise(0,.05,.16,1100); },
+  heart(){ if(state.muted) return; tone(1046+Math.random()*300,0,.15,'sine',.1); },
+  fanfare(){ if (play('fanfare', .7)) return; if(state.muted) return; [523,659,784,1047].forEach((f,i)=>tone(f,i*.14,.35,'triangle',.2)); },
+};
+
+/* background music: real track per area (studio = bossa, town = whimsical)
+   when its mp3 has loaded, else the synth arpeggio loop */
+const MELODY = [523,659,784,1047,988,784,880,659];
+const BASSLN = [262,220,175,196];
+let musicTimer = null, mstep = 0, musicEl = null, musicTrack = '';
+function startMusic(){
+  if (state.muted) return;
+  const want = document.getElementById('runway').classList.contains('open') ? 'music-runway'
+             : document.getElementById('town').classList.contains('open') ? 'music-town' : 'music-studio';
+  if (sfx[want]){
+    if (musicTrack === want) return;
+    stopMusic();
+    musicEl = sfx[want].cloneNode();
+    musicEl.loop = true; musicEl.volume = .3;
+    musicEl.play().catch(()=>{});
+    musicTrack = want;
+    return;
+  }
+  if (musicTimer) return;
+  musicTimer = setInterval(() => {
+    tone(MELODY[mstep % 8], 0, .5, 'triangle', .045);
+    if (mstep % 2 === 0) tone(MELODY[mstep % 8] * 2, 0, .3, 'sine', .018);
+    if (mstep % 8 === 0) tone(BASSLN[(mstep / 8) % 4], 0, 1.6, 'sine', .06);
+    mstep++;
+  }, 300);
+}
+function stopMusic(){
+  clearInterval(musicTimer); musicTimer = null;
+  musicEl && musicEl.pause(); musicEl = null; musicTrack = '';
+}
+document.addEventListener('pointerdown', () => {
+  if (au().resume) au().resume();
+  startMusic();
+}, {once:true});
+
+/* ============ BACKGROUND CUTOUT ============ */
+const cutCache = new Map();
+function cutout(file){
+  if (cutCache.has(file)) return cutCache.get(file);
+  const p = new Promise((resolve, reject) => {
+    const pre = new Image();          // prefer a rembg-processed file (process.py)
+    pre.onload = () => resolve(pre.src);
+    pre.onerror = () => cutoutJS(file).then(resolve, reject);
+    pre.src = 'assets/cut/' + file + '.png';
+  });
+  cutCache.set(file, p);
+  return p;
+}
+// fallback: quick in-browser cutout for looks not yet run through process.py
+function cutoutJS(file){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const w = img.width, h = img.height;
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d', {willReadFrequently:true});
+      ctx.drawImage(img, 0, 0);
+      const im = ctx.getImageData(0, 0, w, h), d = im.data, n = w*h;
+      let br=0,bg=0,bb=0;
+      [[0,0],[w-1,0],[0,h-1],[w-1,h-1]].forEach(([x,y])=>{
+        const i=(y*w+x)*4; br+=d[i]; bg+=d[i+1]; bb+=d[i+2];
+      });
+      br/=4; bg/=4; bb/=4;
+      // bg is a flat gray; white clothes sit only ~6 units away, so keep this tight
+      const TOL = 7*7;
+      const isBg = i => {
+        const j=i*4, dr=d[j]-br, dg=d[j+1]-bg, db=d[j+2]-bb;
+        return dr*dr+dg*dg+db*db < TOL;
+      };
+      const mark = new Uint8Array(n);
+      const q = new Int32Array(n); let qh=0, qt=0;
+      for (let x=0;x<w;x++){ [x, (h-1)*w+x].forEach(i=>{ if(!mark[i]&&isBg(i)){mark[i]=1;q[qt++]=i;} }); }
+      for (let y=0;y<h;y++){ [y*w, y*w+w-1].forEach(i=>{ if(!mark[i]&&isBg(i)){mark[i]=1;q[qt++]=i;} }); }
+      while (qh<qt){
+        const i=q[qh++], x=i%w;
+        const nb=[i-w,i+w]; if(x>0)nb.push(i-1); if(x<w-1)nb.push(i+1);
+        for (const k of nb) if (k>=0&&k<n&&!mark[k]&&isBg(k)){ mark[k]=1; q[qt++]=k; }
+      }
+      for (let i=0;i<n;i++) if (mark[i]) d[i*4+3]=0;
+      // floor cleanup: walk each column bottom-up; erase/shadowify until the doll
+      const strong = 45*45;
+      for (let x=0; x<w; x++){
+        for (let y=h-1; y>=0; y--){
+          const j=(y*w+x)*4;
+          if (d[j+3]===0) continue;
+          const dr=d[j]-br, dg=d[j+1]-bg, db=d[j+2]-bb;
+          if (dr*dr+dg*dg+db*db > strong) break;   // reached the doll
+          const mx=Math.max(d[j],d[j+1],d[j+2]), mn=Math.min(d[j],d[j+1],d[j+2]);
+          const lum=(d[j]+d[j+1]+d[j+2])/3;
+          if (mx-mn<10 && lum<225){
+            d[j]=70; d[j+1]=35; d[j+2]=65;
+            d[j+3]=Math.min(120, Math.max(20, (225-lum)*5));
+          } else d[j+3]=0;
+        }
+      }
+      // keep only the largest fully-opaque blob (drops watermark & stray patches)
+      const comp = new Int32Array(n).fill(-1);
+      let best=-1, bestSize=0, cid=0;
+      for (let i=0;i<n;i++){
+        if (d[i*4+3]!==255 || comp[i]>=0) continue;
+        let size=0, h2=0, t2=0; q[t2++]=i; comp[i]=cid;
+        while (h2<t2){
+          const c2=q[h2++]; size++;
+          const x=c2%w, nb=[c2-w,c2+w]; if(x>0)nb.push(c2-1); if(x<w-1)nb.push(c2+1);
+          for (const k of nb) if (k>=0&&k<n&&d[k*4+3]===255&&comp[k]<0){ comp[k]=cid; q[t2++]=k; }
+        }
+        if (size>bestSize){ bestSize=size; best=cid; }
+        cid++;
+      }
+      for (let i=0;i<n;i++) if (d[i*4+3]===255 && comp[i]!==best) d[i*4+3]=0;
+      // erode 1px (kills the gray antialias halo), then feather the new edge
+      const touchesClear = i => {
+        const x=i%w;
+        return (x>0&&d[(i-1)*4+3]===0)||(x<w-1&&d[(i+1)*4+3]===0)||
+               (i>=w&&d[(i-w)*4+3]===0)||(i<n-w&&d[(i+w)*4+3]===0);
+      };
+      const ring1=[];
+      for (let i=0;i<n;i++) if (d[i*4+3]===255 && touchesClear(i)) ring1.push(i);
+      ring1.forEach(i => d[i*4+3]=0);
+      const ring2=[];
+      for (let i=0;i<n;i++) if (d[i*4+3]===255 && touchesClear(i)) ring2.push(i);
+      ring2.forEach(i => d[i*4+3]=150);
+      ctx.putImageData(im, 0, 0);
+      resolve(cv.toDataURL('image/png'));
+    };
+    img.onerror = reject;
+    img.src = 'assets/' + file + '.png';
+  });
+}
+
+/* ============ DOLL ============ */
+const doll = $('doll'), dollImg = $('dollimg');
+function renderAccs(){
+  doll.querySelectorAll('.acc').forEach(e => e.remove());
+  ACCS.filter(a => state.accs.has(a.id)).forEach(a => {
+    if (a.aura){
+      a.aura.forEach(([x,y],i) => {
+        const s = document.createElement('span');
+        s.className = 'acc aura'; s.textContent = '✨';
+        s.style.cssText = `left:${x}%;top:${y}%;font-size:9cqw;animation-delay:-${i*1.1}s`;
+        doll.appendChild(s);
+      });
+      return;
+    }
+    const s = document.createElement('span');
+    s.className = 'acc'; s.textContent = a.emoji;
+    s.style.cssText = `left:${a.x}%;top:${a.y}%;font-size:${a.s}cqw;rotate:${a.r}deg`;
+    doll.appendChild(s);
+  });
+}
+function renderMakeup(){
+  doll.querySelectorAll('.mk').forEach(e => e.remove());
+  MAKEUP.forEach(m => {
+    const color = state.makeup[m.id];
+    if (!color) return;
+    m.blobs.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'mk';
+      el.style.cssText = `left:${b.x}%;top:${b.y}%;width:${b.w}cqw;height:${b.h}cqw;
+        background:radial-gradient(ellipse, ${color} 0%, transparent 68%);opacity:.6`;
+      doll.appendChild(el);
+    });
+  });
+}
+function wear(look, animate=true){
+  state.look = look;
+  $('lookname').textContent = '✨ ' + look.name + ' ✨';
+  dollImg.src = 'assets/' + look.file + '.png';          // raw first, cutout swaps in
+  cutout(look.file).then(url => { if (state.look === look) dollImg.src = url; }).catch(()=>{});
+  if (animate){
+    doll.classList.remove('pop'); void doll.offsetWidth; doll.classList.add('pop');
+    sparkle($('stage')); snd.chime();
+  }
+  document.querySelectorAll('#rack .card').forEach(el =>
+    el.classList.toggle('on', el.dataset.file === look.file));
+  localStorage.setItem('thea-look', look.file);
+}
+function sparkle(host, count=18){
+  const r = host.getBoundingClientRect();
+  for (let i = 0; i < count; i++){
+    const s = document.createElement('span');
+    s.className = 'spark';
+    s.textContent = ['✨','💖','⭐','💜','🌟'][i % 5];
+    const a = (i / count) * Math.PI * 2;
+    s.style.setProperty('--dx', Math.cos(a) * (90 + i * 9) + 'px');
+    s.style.setProperty('--dy', Math.sin(a) * (70 + i * 7) + 'px');
+    s.style.left = r.width / 2 + 'px'; s.style.top = r.height / 2 + 'px';
+    host.appendChild(s);
+    setTimeout(() => s.remove(), 950);
+  }
+}
+
+/* ============ WARDROBE UI ============ */
+LOOKS.forEach(look => {
+  // div, not button: Chrome buttons collapse their grid-row height to text height
+  const b = document.createElement('div');
+  b.className = 'card locked'; b.dataset.file = look.file;
+  b.innerHTML = `<span class="lock">🔒</span>
+    <div class="thumb" style="background:linear-gradient(160deg,${look.c},#fff)">${look.emoji}</div>
+    <b>${look.name}</b>`;
+  $('rack').appendChild(b);
+  const probe = new Image();
+  probe.onload = () => {          // asset exists → unlock card
+    look.ok = true;               // town boutique racks show unlocked looks
+    b.classList.remove('locked'); b.querySelector('.lock').remove();
+    b.querySelector('.thumb').insertAdjacentHTML('afterbegin',
+      `<img src="assets/cut/${look.file}.png" alt=""
+        onerror="if(!this.dataset.f){this.dataset.f=1;this.src='assets/${look.file}.png'}else{this.remove()}">`);
+    b.onclick = () => wear(look);
+    if (look.file === (localStorage.getItem('thea-look') || 'base')) wear(look, false);
+  };
+  probe.onerror = () => { b.onclick = () => {
+    b.animate([{transform:'rotate(0)'},{transform:'rotate(-4deg)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}],{duration:250});
+  };};
+  probe.src = 'assets/' + look.file + '.png';
+});
+
+/* accessories: free or buy-with-gems */
+let toastTimer;
+function toast(msg){
+  $('toast').textContent = msg; $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), 1800);
+}
+function renderAccbar(){
+  $('accbar').innerHTML = '';
+  ACCS.forEach(a => {
+    const owned = a.price === 0 || state.owned.has(a.id);
+    const b = document.createElement('button');
+    b.className = 'accbtn' + (state.accs.has(a.id) ? ' on' : '') + (owned ? '' : ' forsale');
+    b.textContent = a.emoji;
+    if (!owned) b.insertAdjacentHTML('beforeend', `<span class="price">💎${a.price}</span>`);
+    b.onclick = () => {
+      if (!owned){
+        if (state.gems >= a.price){
+          state.gems -= a.price; state.owned.add(a.id); state.accs.add(a.id);
+          $('gems').textContent = state.gems;
+          snd.buy(); sparkle($('stage'), 24); toast('Kjøpt! 🎉');
+        } else {
+          snd.no(); b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
+          toast(`Trenger ${a.price - state.gems} 💎 til – gå på moteshow!`);
+          return;
+        }
+      } else {
+        state.accs.has(a.id) ? state.accs.delete(a.id) : state.accs.add(a.id);
+        snd.pop();
+      }
+      renderAccs(); renderAccbar(); save();
+    };
+    $('accbar').appendChild(b);
+  });
+}
+renderAccbar(); renderAccs();
+
+/* makeup palettes */
+MAKEUP.forEach(m => {
+  const row = document.createElement('div');
+  row.className = 'mkrow';
+  row.innerHTML = `<small>${m.label}</small>`;
+  const mkDot = (color) => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (color ? '' : ' none') +
+      ((state.makeup[m.id] || null) === color ? ' on' : '');
+    if (color) d.style.background = color;
+    d.onclick = () => {
+      state.makeup[m.id] = color;
+      renderMakeup(); save(); snd.pop();
+      row.querySelectorAll('.dot').forEach(x => x.classList.remove('on'));
+      d.classList.add('on');
+      doll.classList.add('zoom'); $('zoombtn').classList.add('on');   // zoom to see the face
+    };
+    return d;
+  };
+  row.appendChild(mkDot(null));
+  m.colors.forEach(c => row.appendChild(mkDot(c)));
+  $('mkrows').appendChild(row);
+});
+renderMakeup();
+
+$('zoombtn').onclick = () => {
+  const on = doll.classList.toggle('zoom');
+  $('zoombtn').classList.toggle('on', on);
+};
+
+/* ============ CHALLENGE ============ */
+const day = Math.floor(Date.now() / 864e5);
+const chal = CHALLENGES[day % CHALLENGES.length];
+$('challenge').innerHTML = `⭐ <b>Dagens utfordring:</b> ${chal.text}`;
+$('gems').textContent = state.gems;
+
+/* ============ RUNWAY ============ */
+const runway = $('runway'), slot = $('runwaySlot'), dollSlot = $('dollSlot');
+let flashTimer, clapTimer, hearts = 0;
+$('audience').innerHTML = ['🙋‍♀️','🧑‍🎤','👏','🙌','📸','👏','🙋‍♀️','📸','🙌','👏']
+  .map(e=>`<span>${e}</span>`).join('');
+
+runway.addEventListener('pointerdown', e => {
+  if (!slot.classList.contains('walking')) return;
+  hearts++;
+  const h = document.createElement('span');
+  h.className = 'heart';
+  h.textContent = ['💖','💕','💜','❤️'][hearts % 4];
+  h.style.left = e.clientX + 'px'; h.style.top = e.clientY + 'px';
+  runway.appendChild(h); setTimeout(() => h.remove(), 1150);
+  snd.heart();
+});
+
+let cheerEl = null;
+function startCheer(){   // real crowd (12 s, fades out on its own) or synth claps
+  if (state.muted) return;
+  if (sfx.cheer){
+    cheerEl = sfx.cheer.cloneNode();
+    cheerEl.volume = .5; cheerEl.play().catch(()=>{});
+  } else clapTimer = setInterval(() => snd.clap(), 150);
+}
+function stopCheer(){ cheerEl && cheerEl.pause(); cheerEl = null; clearInterval(clapTimer); }
+function beginWalk(){
+  hearts = 0;
+  $('hint').style.display = '';
+  slot.classList.add('walking');
+  flashTimer = setInterval(() => {
+    const f = document.createElement('div');
+    f.className = 'flash';
+    f.style.left = 5 + Math.random()*90 + '%';
+    f.style.top = 8 + Math.random()*55 + '%';
+    runway.appendChild(f); setTimeout(() => f.remove(), 400);
+    snd.shutter();
+  }, 420);
+  startCheer();
+}
+function startShow(){
+  if (!state.look) return;
+  if (au().resume) au().resume();
+  doll.classList.remove('zoom'); $('zoombtn').classList.remove('on');
+  runway.classList.add('open');
+  startMusic();                                 // disco for the catwalk
+  $('result').classList.remove('show');
+  slot.appendChild(doll);                       // move the doll onto the catwalk
+  slot.classList.remove('walking');
+  setTimeout(() => {
+    runway.classList.add('go');                 // curtains open
+    setTimeout(beginWalk, 1200);
+  }, 60);
+}
+// child animations (accessories, pop) bubble animationend too — match by name
+slot.addEventListener('animationend', e => { if (e.animationName === 'walkin') endWalk(); });
+function endWalk(){
+  clearInterval(flashTimer); clearInterval(clapTimer); // file cheer rings on into the result
+  $('hint').style.display = 'none';
+  snd.fanfare();
+  $('yay').textContent = YAY[Math.floor(Math.random() * YAY.length)];
+  const won = state.look.file === chal.look;
+  let earned = 1 + Math.min(hearts, 5) + (won ? 3 : 0);
+  const parts = [`+${earned} 💎`];
+  if (hearts > 0) parts.unshift(`Publikum elsker deg! ${'💖'.repeat(Math.min(hearts,5))}`);
+  if (won) parts.unshift('🏆 Utfordring fullført!');
+  $('bonus').textContent = parts.join('  ');
+  state.gems += earned; save();
+  $('gems').textContent = state.gems;
+  $('result').classList.add('show');
+  confetti(won ? 90 : 50);
+}
+function confetti(count){
+  for (let i = 0; i < count; i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.cssText = `left:${Math.random()*100}%;width:${6+Math.random()*8}px;height:${10+Math.random()*10}px;
+      background:${['#ff4fa3','#f0b83d','#8657d8','#4fd8ff','#fff'][i%5]};
+      animation-delay:${Math.random()*.8}s;animation-duration:${2+Math.random()*1.5}s`;
+    runway.appendChild(c); setTimeout(() => c.remove(), 4200);
+  }
+}
+function closeRunway(){
+  clearInterval(flashTimer); stopCheer();
+  runway.classList.remove('open','go');
+  slot.classList.remove('walking');
+  $('result').classList.remove('show');
+  dollSlot.appendChild(doll);                   // doll back to the studio
+  startMusic();                                 // back to the studio track
+}
+$('showbtn').onclick = startShow;
+$('againbtn').onclick = () => {
+  $('result').classList.remove('show');
+  slot.classList.remove('walking'); void slot.offsetWidth;
+  beginWalk();
+};
+$('backbtn').onclick = closeRunway;
+
+/* ============ PHOTO BOOTH ============ */
+$('photobtn').onclick = async () => {
+  $('whiteflash').classList.remove('go'); void $('whiteflash').offsetWidth;
+  $('whiteflash').classList.add('go'); snd.shutter();
+  const cv = $('photocanvas'), ctx = cv.getContext('2d');
+  ctx.globalCompositeOperation = 'source-over';
+  const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+  g.addColorStop(0, '#ffd2e8'); g.addColorStop(.6, '#ffbfe0'); g.addColorStop(1, '#e79fc6');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cv.width, cv.height);
+  const rg = ctx.createRadialGradient(cv.width/2, cv.height*.32, 40, cv.width/2, cv.height*.32, 460);
+  rg.addColorStop(0, 'rgba(255,255,255,.75)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = rg; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.font = '38px serif';
+  for (let i = 0; i < 14; i++)
+    ctx.fillText('✨', Math.random()*cv.width, Math.random()*cv.height);
+  try {
+    const url = await cutout(state.look.file);
+    const img = new Image(); img.src = url;
+    await new Promise(r => img.onload = r);
+    const dh = cv.height * .92, dw = dh * (img.width / img.height);
+    const dx = (cv.width - dw) / 2, dy = cv.height - dh;
+    ctx.drawImage(img, dx, dy, dw, dh);
+    // makeup blobs
+    MAKEUP.forEach(m => {
+      const color = state.makeup[m.id];
+      if (!color) return;
+      m.blobs.forEach(b => {
+        ctx.save();
+        ctx.globalCompositeOperation = 'multiply';
+        ctx.globalAlpha = .55;
+        ctx.translate(dx + dw*b.x/100, dy + dh*b.y/100);
+        ctx.scale(dw*b.w/200, dw*b.h/200);
+        const mg = ctx.createRadialGradient(0,0,0, 0,0,1);
+        mg.addColorStop(0, color); mg.addColorStop(.68, 'rgba(255,255,255,0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.arc(0,0,1,0,7); ctx.fill();
+        ctx.restore();
+      });
+    });
+    // accessories
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ACCS.filter(a => state.accs.has(a.id)).forEach(a => {
+      if (a.aura){
+        ctx.font = (dw*.09) + 'px serif';
+        a.aura.forEach(([x,y]) => ctx.fillText('✨', dx + dw*x/100, dy + dh*y/100));
+        return;
+      }
+      ctx.save();
+      ctx.translate(dx + dw*a.x/100, dy + dh*a.y/100);
+      ctx.rotate(a.r * Math.PI/180);
+      ctx.font = (dw * a.s/100) + 'px serif';
+      ctx.fillText(a.emoji, 0, 0);
+      ctx.restore();
+    });
+    // corner stickers
+    const stickers = ['🌈','⭐','💖','🦋','👑','🌸'].sort(() => Math.random()-.5).slice(0,3);
+    ctx.font = '64px serif';
+    [[70,80,-0.3],[cv.width-70,110,0.25],[cv.width-90,cv.height-90,-0.2]].forEach(([x,y,r],i) => {
+      ctx.save(); ctx.translate(x,y); ctx.rotate(r);
+      ctx.fillText(stickers[i], 0, 0); ctx.restore();
+    });
+  } catch(e){}
+  $('caption').textContent = state.look.name + ' 💖 Theas Motestudio';
+  setTimeout(() => $('photo').classList.add('show'), 250);
+};
+$('savebtn').onclick = () => {
+  const a = document.createElement('a');
+  a.download = 'thea-' + state.look.file + '.png';
+  a.href = $('photocanvas').toDataURL('image/png');
+  a.click(); snd.chime();
+};
+$('closephoto').onclick = () => $('photo').classList.remove('show');
+
+/* ============ TOWN (2.5D walk mode) ============ */
+// Ground band: bottom 3–32% of the screen, horizon at 34%. The doll scales
+// 1 → .5 with depth (y), which is what sells the 3D.
+// Drop assets/town-<id>.png (wide scene, horizon ~1/3 up, open foreground)
+// into assets/ and it replaces that place's CSS scene automatically.
+// Photo scenes (env:...) stretch to the viewport (not cover) so painted doors,
+// racks and products keep their % coordinates at any screen size/orientation.
+// hots: glowing hotspots mapped onto painted elements. walk:[x,y] = where the
+// doll walks before the action fires. Hotspots without a badge glow subtly
+// (used over the arrow that is painted into each env image = the exit).
+const SCENES = {
+  grove: {id:'grove', name:'🛍️ Mystic Grove', env:'env-main', max:26,
+   items:[{x:34,y:6},{x:56,y:18},{x:74,y:5}],
+   npc:{e:'🐩',name:'Fiffi',x:46,y:9,s:11,snd:'bark',lines:[
+     'Voff! Du er byens fineste! 🐾','Voff voff! For en stil! 💖','Kan jeg få autografen din? ✨']},
+   amb:[{x:24,y:62},{x:78,y:70}],
+   hots:[
+     {x:10,w:13,y:15,h:50,badge:'👗',walk:[19,8],to:'butikk'},
+     {x:87,w:11,y:15,h:50,badge:'💄',walk:[85,8],to:'sminke'},
+     {x:64,w:16,y:34,h:24,badge:'⛲',walk:[68,24],act:'wish'},
+     {x:33,w:14,y:28,h:38,badge:'🧁',walk:[40,24],to:'cafe'},
+     {x:2,w:11,y:1,h:12,walk:[8,5],act:'home'},
+   ],
+  },
+  cafe: {id:'cafe', name:'🧁 Stardust Café', env:'env-cafe', max:18, exitTo:'grove', sound:'amb-cafe',
+   items:[{x:56,y:6},{x:88,y:14}],
+   npc:{e:'🐰',name:'Kanel',x:80,y:10,s:10,snd:'cute',lines:[
+     'Velkommen til Stardust! 🧁','Milkshaken er magisk i dag! 🥤✨','Du lukter jordbær og stjerner! 🍓']},
+   amb:[{x:10,y:70},{x:90,y:75},{x:50,y:85}],
+   hots:[
+     {x:17,w:14,y:12,h:22,badge:'🥤',walk:[31,8],act:'shake'},
+     {x:41,w:17,y:16,h:60,badge:'🛎️',walk:[50,10],act:'door'},
+     {x:62,w:13,y:40,h:26,badge:'🪞',walk:[67,12],act:'mirror',
+      lines:['DU er stardust! ✨','Speilet blunker til deg 💖','Stjernene er misunnelige! ⭐']},
+     {x:2,w:11,y:1,h:12,walk:[8,5],act:'exit'},
+   ],
+  },
+  butikk: {id:'butikk', name:'💎 Diamond & Velvet', env:'env-store', max:26, exitTo:'grove',
+   items:[{x:50,y:5},{x:66,y:18}],
+   npc:{e:'💁‍♀️',name:'Sofia',x:58,y:14,s:10,lines:[
+     'Velkommen! Prøv alt du vil! 💖','Nye kjoler på stativet der! ✨','Du har SÅ god smak!']},
+   amb:[{x:60,y:78},{x:22,y:72}],
+   hots:[
+     {x:1,w:17,y:18,h:45,badge:'👗',walk:[13,10],act:'rack'},
+     {x:31,w:16,y:22,h:40,badge:'👗',walk:[38,10],act:'rack'},
+     {x:71,w:17,y:20,h:42,badge:'👗',walk:[77,10],act:'rack'},
+     {x:23,w:10,y:32,h:34,badge:'🪞',walk:[29,11],act:'mirror'},
+     {x:2,w:11,y:1,h:12,walk:[8,5],act:'exit'},
+   ],
+  },
+  sminke: {id:'sminke', name:'💄 Starlet Vanity', env:'env-makup', closeup:true, exitTo:'grove',
+   amb:[{x:30,y:82},{x:74,y:78},{x:52,y:8}],
+   hots:[
+     {x:3,w:20,y:4,h:26,badge:'🎨',mk:'skygge'},
+     {x:40,w:17,y:8,h:20,badge:'💄',mk:'lippe'},
+     {x:58,w:24,y:3,h:24,badge:'🌸',mk:'rouge'},
+     {x:2,w:11,y:1,h:12,act:'exit'},
+   ],
+  },
+  park: {id:'park', name:'🌳 Parken', sound:'amb-park',
+   bg:'linear-gradient(180deg,#bfe3ff 0%,#e6f6ff 60%,#8fd98f 66%,#aae8a2 80%,#93dd93 100%)',
+   props:[
+     {e:'🌈',x:76,y:60,s:18},{e:'☁️',x:18,y:82,s:10},{e:'☁️',x:50,y:88,s:7},
+     {e:'🌳',x:10,y:32,s:24},{e:'🌳',x:88,y:33,s:19},{e:'⛲',x:48,y:33,s:15},
+     {e:'🌷',x:28,y:22,s:6},{e:'🌷',x:63,y:15,s:7},{e:'🦆',x:38,y:28,s:6},
+   ],
+   items:[{x:42,y:8},{x:58,y:27},{x:80,y:7}],
+   npc:{e:'🦄',name:'Stjerne',x:14,y:7,s:14,snd:'neigh',lines:[
+     'Wow! Du glitrer mer enn hornet mitt! ✨','Vil du ri på regnbuen min? 🌈','Knegg! Så fin du er i dag! 💜']},
+  },
+  strand: {id:'strand', name:'🏖️ Stranden', sound:'amb-strand',
+   bg:'linear-gradient(180deg,#a8dcff 0%,#dff3ff 46%,#4fc3e8 50%,#8fdcf0 64%,#ffe6b0 66%,#ffeec9 100%)',
+   props:[
+     {e:'☀️',x:84,y:82,s:11},{e:'⛵',x:26,y:42,s:8},{e:'🐬',x:55,y:38,s:6},
+     {e:'🌴',x:8,y:30,s:22},{e:'⛱️',x:74,y:22,s:15},
+     {e:'🐚',x:44,y:8,s:4},{e:'🦀',x:30,y:5,s:5},
+   ],
+   items:[{x:18,y:8},{x:50,y:22},{x:88,y:10}],
+   npc:{e:'🧜‍♀️',name:'Perla',x:62,y:29,s:13,snd:'splash',lines:[
+     'Plask! Du er finere enn en perle! 🐚','Havet hvisker om stilen din! 🌊','Bli med og syng! La-la-laaa! 🎶']},
+  },
+  slott: {id:'slott', name:'🏰 Slottet',
+   bg:'linear-gradient(180deg,#e8c9ff 0%,#ffd6f0 58%,#c9a0e8 66%,#e0bdf4 68%,#d2adf0 100%)',
+   props:[
+     {e:'🏰',x:50,y:34,s:34},{e:'☁️',x:12,y:78,s:9},{e:'☁️',x:85,y:84,s:8},{e:'🕊️',x:28,y:68,s:5},
+     {e:'🌹',x:16,y:18,s:7},{e:'🌹',x:82,y:12,s:7},{e:'⭐',x:70,y:74,s:4},
+   ],
+   items:[{x:24,y:7},{x:70,y:25},{x:44,y:12}],
+   npc:{e:'👸',name:'Prinsesse Rosa',x:66,y:8,s:13,lines:[
+     'Velkommen til slottet mitt! 👑','Du MÅ komme på ballet i kveld! 💃','Så elegant! Helt kongelig! 🌹']},
+  },
+};
+const STRIP = ['grove','park','strand','slott'];   // places linked by the edge arrows
+
+const town = $('town'), sceneEl = $('scene'), walker = $('walker'), flipEl = $('flip');
+let cur = 'grove', curP = SCENES.grove, pos = {x:50, y:12}, walkTimer = null;
+// daily bonuses (`day` from the challenge section): npc greetings + fountain wish
+let greet = JSON.parse(localStorage.getItem('thea-greet') || '{}');
+if (greet.day !== day) greet = {day, ids:[]};
+const setGems = () => { $('gems').textContent = state.gems; $('tgems').textContent = state.gems; };
+
+/* per-scene ambience loop (birds, waves, café chatter) under the music */
+let ambEl = null, ambName = '';
+function setAmbience(name){
+  if (name && ambName === name && ambEl) return;
+  ambEl && ambEl.pause(); ambEl = null; ambName = '';
+  if (!name || state.muted || !sfx[name]) return;
+  ambEl = sfx[name].cloneNode();
+  ambEl.loop = true; ambEl.volume = .22;
+  ambEl.play().catch(()=>{});
+  ambName = name;
+}
+
+const depth = y => 1 - (y - 3) / 29 * .5;
+function placeDoll(x, y){
+  walker.style.left = x + '%';
+  walker.style.bottom = y + '%';
+  walker.style.transform = `translateX(-50%) scale(${depth(y)})`;
+  walker.style.zIndex = Math.round(200 - y * 2);
+}
+function walkTo(x, y, cb){
+  x = Math.max(4, Math.min(96, x));
+  y = Math.max(3, Math.min(curP.max || 32, y));
+  const dist = Math.hypot((x - pos.x)/100 * town.clientWidth, (y - pos.y)/100 * town.clientHeight);
+  const d = Math.max(220, dist / .3);              // ~.3 px per ms
+  if (Math.abs(x - pos.x) > 1) flipEl.style.transform = x < pos.x ? 'scaleX(-1)' : 'scaleX(1)';
+  walker.style.transition = `left ${d}ms linear, bottom ${d}ms linear, transform ${d}ms linear`;
+  if (curP.env || curP.real){                      // parallax: the photo pans as she walks
+    sceneEl.style.transition = `opacity .3s, background-position ${d}ms linear`;
+    sceneEl.style.backgroundPosition = `${50 + (50 - x) * .04}% 50%`;
+  }
+  placeDoll(x, y);
+  pos = {x, y};
+  walker.classList.add('walking');
+  clearTimeout(walkTimer);
+  walkTimer = setTimeout(() => {
+    walker.classList.remove('walking');
+    checkPickups();
+    cb && cb();
+  }, d);
+}
+function floatUp(txt, x, y){
+  const h = document.createElement('span');
+  h.className = 'heart'; h.textContent = txt;
+  h.style.cssText = `left:${x}%;bottom:${y}%;top:auto;font-size:26px`;
+  town.appendChild(h); setTimeout(() => h.remove(), 1150);
+}
+function checkPickups(){
+  (curP.items || []).forEach(it => {
+    if (it.got || Math.abs(it.x - pos.x) > 8 || Math.abs(it.y - pos.y) > 10) return;
+    it.got = true;                                 // ponytail: gems respawn on reload, fine for a kid
+    it.el && it.el.remove();
+    state.gems++; save(); setGems();
+    floatUp('+1 💎', it.x, it.y + 8); snd.buy();
+  });
+}
+function bubble(html, x, y, sticky){
+  town.querySelectorAll('.bubble').forEach(b => b.remove());
+  const b = document.createElement('div');
+  b.className = 'bubble'; b.innerHTML = html;
+  b.style.left = Math.max(14, Math.min(86, x)) + '%';
+  b.style.bottom = y + '%';
+  town.appendChild(b);
+  if (!sticky) setTimeout(() => b.remove(), 3000);
+  return b;
+}
+function greetNpc(){
+  const p = curP, n = p.npc, el = document.getElementById('npcEl');
+  el && el.animate(
+    [{transform:'translateX(-50%) scale(1)'},{transform:'translateX(-50%) scale(1.3)'},{transform:'translateX(-50%) scale(1)'}],
+    {duration:450});
+  n.snd && play(n.snd, .6);                       // real animal voice if the file exists
+  let line = n.lines[Math.floor(Math.random() * n.lines.length)];
+  if (!greet.ids.includes(p.id)){
+    greet.ids.push(p.id);
+    localStorage.setItem('thea-greet', JSON.stringify(greet));
+    state.gems += 2; save(); setGems();
+    line += ' <b style="color:var(--gold)">+2 💎</b>';
+    snd.fanfare(); sparkle(town, 14);
+  } else snd.heart();
+  bubble(`<b>${n.name}:</b> ${line}`, n.x, n.y + n.s + 8);
+}
+/* hotspot actions: doors, painted-arrow exits, racks, mirror, fountain, makeup */
+function doHot(h){
+  if (h.mk) return mkPopover(h);
+  if (h.to) return enterScene(h.to);
+  if (h.act === 'exit') return enterScene(curP.exitTo);
+  if (h.act === 'home') return exitTown();
+  if (h.act === 'rack') return openRack();
+  if (h.act === 'mirror'){
+    snd.chime(); sparkle(town, 14);
+    const L = h.lines || ['Speilet elsker deg! 🪞✨','Nydelig – helt perfekt! 💖','Wow – som en stjerne! ⭐'];
+    bubble(L[Math.floor(Math.random() * L.length)], h.x + h.w/2, h.y + h.h + 4);
+  }
+  if (h.act === 'shake'){
+    if (!greet.ids.includes('shake')){
+      greet.ids.push('shake');
+      localStorage.setItem('thea-greet', JSON.stringify(greet));
+      state.gems++; save(); setGems();
+      floatUp('+1 💎', 24, 36);
+      snd.buy(); sparkle(town, 12);
+      bubble('Mmm! Stjernemilkshake! 🥤✨', 24, 40);
+    } else {
+      snd.heart(); floatUp('💖', 24, 36);
+      bubble('Slurp! 🥤💫', 24, 40);
+    }
+  }
+  if (h.act === 'door'){  // ponytail: teaser until an env-cafe interior asset exists
+    snd.chime(); sparkle(town, 8);
+    bubble('🛎️ Pling! Psst … åpner snart! 🍰', 50, 78);
+  }
+  if (h.act === 'wish'){
+    if (!greet.ids.includes('wish')){
+      greet.ids.push('wish');
+      localStorage.setItem('thea-greet', JSON.stringify(greet));
+      state.gems++; save(); setGems();
+      floatUp('+1 💎', 71, 58);
+      snd.fanfare(); sparkle(town, 16);
+      bubble('⛲ Ønsk deg noe! ✨', 70, 62);
+    } else {
+      snd.heart();
+      bubble('⛲ Fontenen glitrer til deg 💫', 70, 62);
+    }
+  }
+}
+// tap a painted product group → color dots pop up; the mirror face updates live
+function mkPopover(h){
+  const m = MAKEUP.find(x => x.id === h.mk);
+  const pop = bubble('', h.x + h.w/2, h.y + h.h + 3, true);
+  pop.classList.add('mkpop');
+  const mkDot = c => {
+    const d = document.createElement('button');
+    d.className = 'dot' + (c ? '' : ' none') + ((state.makeup[m.id] || null) === c ? ' on' : '');
+    if (c) d.style.background = c;
+    d.onclick = () => {
+      state.makeup[m.id] = c;
+      renderMakeup(); save(); snd.pop();
+      pop.querySelectorAll('.dot').forEach(x => x.classList.remove('on'));
+      d.classList.add('on');
+      sparkle($('mirror'), 8);
+    };
+    return d;
+  };
+  pop.appendChild(mkDot(null));
+  m.colors.forEach(c => pop.appendChild(mkDot(c)));
+}
+// boutique rack → bottom sheet with every unlocked look, change outfit in-scene
+function openRack(){
+  closeSheet();
+  const sh = document.createElement('div');
+  sh.id = 'racksheet';
+  LOOKS.filter(l => l.ok).forEach(l => {
+    const c = document.createElement('div');
+    c.className = 'card' + (state.look === l ? ' on' : '');
+    c.innerHTML = `<div class="thumb"><img src="assets/cut/${l.file}.png"
+      onerror="this.src='assets/${l.file}.png'"></div><b>${l.name}</b>`;
+    c.onclick = () => { wear(l); sparkle(town, 16); closeSheet(); };
+    sh.appendChild(c);
+  });
+  snd.pop();
+  town.appendChild(sh);
+}
+const closeSheet = () => { const s = $('racksheet'); s && s.remove(); };
+function enterScene(id){
+  const wf = $('whiteflash');
+  wf.classList.remove('go'); void wf.offsetWidth; wf.classList.add('go');
+  snd.chime();
+  setTimeout(() => showScene(id, 'L'), 180);
+}
+function showScene(id, from){
+  cur = id;
+  const p = curP = SCENES[id];
+  clearTimeout(walkTimer); walker.classList.remove('walking');
+  closeSheet(); town.querySelectorAll('.bubble').forEach(b => b.remove());
+  town.classList.toggle('closeup', !!p.closeup);
+  setAmbience(p.sound);
+  (p.closeup ? $('mirrorPan') : flipEl).appendChild(doll);
+  sceneEl.style.transition = 'opacity .3s';
+  sceneEl.classList.add('fade');
+  setTimeout(() => {
+    sceneEl.innerHTML = '';
+    const photo = p.env || p.real;
+    // photo scenes stretch (not cover) so painted hotspot coordinates hold at any aspect
+    sceneEl.style.background = photo ? `url(assets/${p.env || 'town-' + p.id}.png) no-repeat` : p.bg;
+    sceneEl.style.backgroundSize = photo ? '104% 100%' : '';
+    sceneEl.style.backgroundPosition = '50% 50%';
+    if (!photo && p.props) p.props.forEach(pr => {
+      const s = document.createElement('span');
+      s.className = 'prop'; s.textContent = pr.e;
+      s.style.cssText = `left:${pr.x}%;bottom:${pr.y}%;font-size:${pr.s}vmin;z-index:${Math.round(200-pr.y*2)}`;
+      sceneEl.appendChild(s);
+    });
+    (p.items || []).forEach(it => {
+      if (it.got) return;
+      const s = document.createElement('span');
+      s.className = 'titem'; s.textContent = '💎';
+      s.style.cssText = `left:${it.x}%;bottom:${it.y}%;font-size:${(6*depth(it.y)).toFixed(1)}vmin;z-index:${Math.round(200-it.y*2)}`;
+      s.onclick = () => walkTo(it.x, it.y);
+      it.el = s; sceneEl.appendChild(s);
+    });
+    if (p.npc){
+      const n = p.npc, ne = document.createElement('span');
+      ne.id = 'npcEl'; ne.textContent = n.e;
+      ne.style.cssText = `left:${n.x}%;bottom:${n.y}%;font-size:${n.s}vmin;z-index:${Math.round(200-n.y*2)}`;
+      ne.onclick = () => walkTo(n.x + (pos.x < n.x ? -10 : 10), Math.min(n.y, 30), greetNpc);
+      sceneEl.appendChild(ne);
+    }
+    (p.hots || []).forEach(h => {
+      const d = document.createElement('div');
+      d.className = 'hot' + (h.badge ? '' : ' subtle');
+      d.style.cssText = `left:${h.x}%;bottom:${h.y}%;width:${h.w}%;height:${h.h}%`;
+      if (h.badge) d.innerHTML = `<span class="hotbadge">${h.badge}</span>`;
+      d.onclick = () => (p.closeup || !h.walk) ? doHot(h) : walkTo(h.walk[0], h.walk[1], () => doHot(h));
+      sceneEl.appendChild(d);
+    });
+    (p.amb || []).forEach((a, i) => {
+      const s = document.createElement('span');
+      s.className = 'amb'; s.textContent = '✨';
+      s.style.cssText = `left:${a.x}%;bottom:${a.y}%;animation-delay:-${i*2.3}s`;
+      sceneEl.appendChild(s);
+    });
+    $('tplace').textContent = p.name;
+    const idx = STRIP.indexOf(id);
+    $('goL').style.visibility = idx > 0 ? 'visible' : 'hidden';
+    $('goR').style.visibility = idx >= 0 && idx < STRIP.length - 1 ? 'visible' : 'hidden';
+    sceneEl.classList.remove('fade');
+    sceneEl.classList.remove('kb'); void sceneEl.offsetWidth; sceneEl.classList.add('kb');
+  }, 300);
+  if (!p.closeup){
+    walker.style.transition = 'none';
+    pos = {x: from === 'R' ? 92 : 8, y: 10};
+    placeDoll(pos.x, pos.y);
+    requestAnimationFrame(() => requestAnimationFrame(() => walkTo(from === 'R' ? 70 : 30, 12)));
+  }
+}
+$('goL').onclick = () => walkTo(6, pos.y, () => showScene(STRIP[STRIP.indexOf(cur) - 1], 'R'));
+$('goR').onclick = () => walkTo(94, pos.y, () => showScene(STRIP[STRIP.indexOf(cur) + 1], 'L'));
+town.addEventListener('pointerdown', e => {
+  if (e.target.closest('button,.titem,#npcEl,#townhud,.hot,.bubble,#racksheet')) return;
+  closeSheet();
+  town.querySelectorAll('.bubble.mkpop').forEach(b => b.remove());
+  if (curP.closeup) return;
+  const r = town.getBoundingClientRect();
+  walkTo((e.clientX - r.left) / r.width * 100, (1 - (e.clientY - r.top) / r.height) * 100);
+});
+function startTown(){
+  doll.classList.remove('zoom'); $('zoombtn').classList.remove('on');
+  if (au().resume) au().resume();
+  town.classList.add('open');
+  startMusic();                                    // switch to the town track
+  setGems();
+  showScene('grove', 'L');
+}
+function exitTown(){
+  clearTimeout(walkTimer);
+  closeSheet();
+  town.classList.remove('open', 'closeup');
+  walker.classList.remove('walking');
+  flipEl.style.transform = '';
+  dollSlot.appendChild(doll);
+  setAmbience();
+  startMusic();                                    // back to the studio track
+}
+$('townbtn').onclick = startTown;
+$('homebtn').onclick = exitTown;
+// CSS places upgrade automatically if a town-<id>.png backdrop appears
+STRIP.slice(1).forEach(id => {
+  const im = new Image();
+  im.onload = () => SCENES[id].real = true;
+  im.src = `assets/town-${id}.png`;
+});
+
+/* ============ MISC ============ */
+$('mute').textContent = state.muted ? '🔇' : '🔊';
+$('mute').onclick = () => {
+  state.muted = !state.muted;
+  $('mute').textContent = state.muted ? '🔇' : '🔊';
+  localStorage.setItem('thea-mute', state.muted ? '1' : '0');
+  if (state.muted){ stopMusic(); stopCheer(); setAmbience(); }
+  else { startMusic(); if (town.classList.contains('open')) setAmbience(curP.sound); }
+};
+// hide the CSS décor if a real photo backdrop exists
+const bp = new Image();
+bp.onload = () => document.body.classList.add('has-backdrop');
+bp.src = 'assets/backdrop.png';
+</script>
+</body>
+</html>

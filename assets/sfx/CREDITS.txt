@@ -1,0 +1,22 @@
+Sound credits — Theas Motestudio
+
+music-studio.mp3  "Buy Something!" by Cleyton Kauffman (soundcloud.com/cleytonkauffman)
+                  CC0 — https://opengameart.org/content/shop-theme (via comment 111814)
+music-town.mp3    "Magic Town" by controllerhead
+                  CC0 — https://opengameart.org/content/magic-town
+cheer.mp3         "Crowd Cheering Sounds — 03 Strong cheering I" by Gregor Quendel
+                  CC-BY 4.0 (attribution required) — https://opengameart.org/content/free-crowd-cheering-sounds
+                  (trimmed to 12 s with fade-out)
+pop.mp3           Kenney "Interface Sounds" (click_003) — CC0 — https://kenney.nl/assets/interface-sounds
+chime.mp3         Kenney "Interface Sounds" (confirmation_001) — CC0
+buy.mp3           Kenney "Interface Sounds" (confirmation_002) — CC0
+fanfare.mp3       Kenney "Music Jingles" (jingles_STEEL07) — CC0 — https://kenney.nl/assets/music-jingles
+music-runway.mp3  "Disco con Tutti" by Kevin MacLeod (incompetech.com)
+                  CC-BY 4.0 (attribution required) — trimmed to 64 s
+amb-park.mp3      "Evening birds" by Joseph Sardin — CC0 — https://bigsoundbank.com/evening-birds-s1859.html (trimmed 45 s)
+amb-strand.mp3    "Beach Ocean Waves" by jasinski — CC0 — https://opengameart.org/content/beach-ocean-waves (3 waves joined)
+amb-cafe.mp3      "Crowd Cheering Sounds — 10 Ambience" by Gregor Quendel
+                  CC-BY 4.0 (attribution required) — trimmed 40 s
+bark.mp3, cute.mp3  "80 CC0 creature SFX" by rubberduck — CC0 — https://opengameart.org/content/80-cc0-creature-sfx
+splash.mp3        "40 CC0 water/splash/slime SFX" by rubberduck — CC0
+neigh.mp3         "Horse Neighing #3" by Joseph Sardin — CC0 — https://bigsoundbank.com/horse-neighing-3-s0863.html
