@@ -22,7 +22,10 @@
   html,body{height:100%;overflow:hidden}
   body{
     font-family:'Quicksand',sans-serif;color:var(--ink);
-    user-select:none;-webkit-user-select:none;touch-action:manipulation;
+    /* pan-x pan-y = scroll still works, but NO pinch-zoom and NO double-tap-zoom.
+       Set on body so it intersects down to every descendant (touch-action isn't
+       inherited, so panels/sheets defaulting to auto were the zoom-in leak). */
+    user-select:none;-webkit-user-select:none;touch-action:pan-x pan-y;
     /* backdrop image first; if assets/backdrop.png is missing, the CSS scene below shows */
     background:
       url('assets/backdrop.png') center/cover no-repeat,
@@ -1095,7 +1098,7 @@ MAKEUP.forEach(m => {
       renderMakeup(); save(); snd.pop();
       row.querySelectorAll('.dot').forEach(x => x.classList.remove('on'));
       d.classList.add('on');
-      doll.classList.add('zoom');   // zoom to see the face
+      zoomDoll(true);   // zoom to see the face
     };
     return d;
   };
@@ -1105,8 +1108,18 @@ MAKEUP.forEach(m => {
 });
 renderMakeup();
 
-/* touch-first zoom: tap the doll itself to zoom in/out */
-$('dollSlot').addEventListener('click', () => doll.classList.toggle('zoom'));
+/* touch-first zoom: tap the doll to zoom on the face, tap anywhere to escape.
+   Auto-releases after a beat so it's a flash effect, never a trap. */
+let zoomT;
+function zoomDoll(on){
+  clearTimeout(zoomT);
+  doll.classList.toggle('zoom', on);
+  if (on) zoomT = setTimeout(() => doll.classList.remove('zoom'), 2600);
+}
+$('stage').addEventListener('click', e => {
+  if (doll.classList.contains('zoom')) return zoomDoll(false);   // any tap escapes
+  if (e.target.closest('#dollSlot')) zoomDoll(true);
+});
 
 /* ============ CHALLENGE ============ */
 const day = Math.floor(Date.now() / 864e5);
