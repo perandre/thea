@@ -1280,10 +1280,25 @@ $('photobtn').onclick = async () => {
   setTimeout(() => $('photo').classList.add('show'), 250);
 };
 $('savebtn').onclick = () => {
+  // ponytail: iOS Safari ignores <a download> for data: URLs and NAVIGATES to the
+  // image instead — kills the game. So: native share sheet ("Lagre bilde") on mobile,
+  // download of an object-URL blob elsewhere. Build the blob sync to keep the tap's
+  // user-activation, which navigator.share() requires.
+  const name = 'thea-' + state.look.file + '.png';
+  const durl = $('photocanvas').toDataURL('image/png');
+  const bin = atob(durl.split(',')[1]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const file = new File([bytes], name, {type:'image/png'});
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file]}).then(() => snd.chime()).catch(() => {});
+    return;
+  }
+  const url = URL.createObjectURL(file);
   const a = document.createElement('a');
-  a.download = 'thea-' + state.look.file + '.png';
-  a.href = $('photocanvas').toDataURL('image/png');
-  a.click(); snd.chime();
+  a.download = name; a.href = url; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  snd.chime();
 };
 $('closephoto').onclick = () => $('photo').classList.remove('show');
 
