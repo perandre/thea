@@ -311,6 +311,8 @@
     animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
   #townhud{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;z-index:220;
     display:flex;justify-content:space-between;align-items:center;gap:10px}
+  /* clear iPadOS fullscreen ✕ (top-left) — only while actually in fullscreen */
+  body.fs #townhud>span:first-child,body.fs #title{margin-left:52px}
   #tplace{font-family:'Fraunces',serif;font-style:italic;font-weight:900;
     font-size:clamp(20px,3vw,34px);color:var(--deep);
     text-shadow:0 2px 0 #fff,0 6px 18px rgba(176,39,114,.35);pointer-events:none}
@@ -712,7 +714,7 @@
 </div>
 
 <script>
-const VERSION = 9;   // bump on every release — shows on the loader + studio corner
+const VERSION = 10;   // bump on every release — shows on the loader + studio corner
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'v' + VERSION);
 
 /* ============ DATA ============ */
@@ -2182,6 +2184,14 @@ function goFS(){
 }
 // fullscreen is entered once on the "Spill" tap (goFS below); no in-game toggle button
 // so the browser's exit-fullscreen control never crowds the Hjem/Kart buttons
+// re-arm on the next tap if a stray swipe drops us out of fullscreen mid-game
+document.addEventListener('pointerdown', () => {
+  if (canFS && !document.fullscreenElement && !document.webkitFullscreenElement) goFS();
+}, {passive:true});
+// iPadOS shows a close ✕ top-left in fullscreen; body.fs nudges left HUD clear of it
+['fullscreenchange','webkitfullscreenchange'].forEach(e =>
+  document.addEventListener(e, () => document.body.classList.toggle('fs',
+    !!(document.fullscreenElement || document.webkitFullscreenElement))));
 
 /* block pinch/double-tap zoom — walking felt like zooming in and out */
 ['gesturestart','gesturechange','gestureend'].forEach(t =>
