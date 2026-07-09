@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#ff4fa3">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Theas Motestudio ✨</title>
+<title>Theas Stjerneeventyr</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,900&family=Quicksand:wght@500;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@
   #title{
     position:absolute;top:max(10px,env(safe-area-inset-top));left:22px;z-index:6;
     font-family:'Fraunces',serif;font-style:italic;font-weight:900;
-    font-size:clamp(24px,3.6vw,42px);color:var(--deep);
+    font-size:clamp(22px,3.4vw,42px);color:var(--deep);line-height:1.02;max-width:54vw;
     text-shadow:0 2px 0 #fff,0 6px 18px rgba(176,39,114,.35);pointer-events:none;
   }
   #title span{color:var(--gold);text-shadow:0 2px 0 #fff,0 6px 18px rgba(240,184,61,.5)}
@@ -375,6 +375,14 @@
   @keyframes sheetup{from{transform:translateY(100%)}to{transform:translateY(0)}}
   #racksheet .card{flex:0 0 106px}
   #racksheet .thumb{height:106px}
+  /* coach mark: teaches tap-to-walk on first visit, hidden after the first ground tap */
+  #coach{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);z-index:216;display:none;
+    background:rgba(255,255,255,.95);border:2px solid var(--blush);border-radius:999px;
+    padding:11px 22px;font-weight:700;font-size:clamp(14px,2.4vw,19px);color:var(--deep);
+    box-shadow:0 12px 30px rgba(176,39,114,.4);pointer-events:none;white-space:nowrap;
+    animation:coachbob 1.5s ease-in-out infinite}
+  #coach.show{display:block}
+  @keyframes coachbob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-10px)}}
 
   /* ================= WORLD MAP ================= */
   #worldmap{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;gap:10px;
@@ -437,22 +445,33 @@
 
   /* ================= LOADER ================= */
   #loader{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:20px;transition:opacity .5s;
+    justify-content:center;gap:16px;transition:opacity .5s;overflow:hidden;
     background:
-      radial-gradient(ellipse 70% 55% at 50% 28%, #ffe3f2 0%, transparent 70%),
-      linear-gradient(180deg,#ffd2e8,#f4bcdb 60%,#e8a9cc)}
+      radial-gradient(ellipse 70% 55% at 50% 26%, #ffe6f4 0%, transparent 70%),
+      radial-gradient(ellipse 50% 40% at 80% 86%, #ffe9c9 0%, transparent 70%),
+      linear-gradient(180deg,#ffd2e8,#f4bcdb 58%,#e29ac6)}
   #loader.bye{opacity:0;pointer-events:none}
-  #loader h1{font-family:'Fraunces',serif;font-style:italic;font-weight:900;
-    font-size:clamp(32px,8vw,64px);color:var(--deep);
-    text-shadow:0 2px 0 #fff,0 8px 24px rgba(176,39,114,.35)}
-  #loader h1 span{color:var(--gold)}
-  #loademoji{font-size:56px;animation:hop 1s ease-in-out infinite}
+  /* soft halo behind the title — depth without gimmicks */
+  #loader::before{content:'';position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);
+    width:min(640px,94vw);height:min(640px,94vw);border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,255,255,.55) 0%,transparent 60%)}
+  #loader > *{position:relative;z-index:1}
+  #loader h1{font-family:'Fraunces',serif;font-style:italic;font-weight:900;line-height:1.02;
+    font-size:clamp(38px,10vw,80px);color:var(--deep);text-align:center;padding:0 16px;
+    text-shadow:0 2px 0 #fff,0 10px 30px rgba(176,39,114,.4)}
+  #loader h1 span{display:block;color:var(--gold);
+    text-shadow:0 2px 0 #fff,0 10px 30px rgba(240,184,61,.5)}
+  #loadsub{font-family:'Quicksand',sans-serif;font-weight:700;letter-spacing:.22em;
+    text-transform:uppercase;font-size:clamp(11px,2.2vw,15px);color:var(--deep);opacity:.6}
   @keyframes hop{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-22px) rotate(8deg)}}
-  #loadbar{width:min(300px,70vw);height:16px;border-radius:999px;background:rgba(255,255,255,.65);
-    overflow:hidden;box-shadow:inset 0 2px 6px rgba(176,39,114,.25)}
+  #loadbar{width:min(240px,60vw);height:8px;border-radius:999px;background:rgba(255,255,255,.6);
+    overflow:hidden;box-shadow:inset 0 1px 4px rgba(176,39,114,.25);margin-top:6px}
   #loadbar i{display:block;height:100%;width:5%;border-radius:999px;transition:width .35s;
     background:linear-gradient(90deg,var(--pink),var(--gold))}
-  #loadtxt{font-weight:700;color:var(--deep);opacity:.75}
+  #loadtxt{font-weight:700;color:var(--deep);opacity:.65;font-size:14px}
+  #loader #startbtn{margin-top:10px;padding:17px 52px;font-size:clamp(18px,3vw,23px);
+    letter-spacing:.03em;box-shadow:0 14px 38px rgba(255,45,143,.55);
+    animation:throb 2.2s ease-in-out infinite}
   #loader .ver{font-size:13px;font-weight:700;color:var(--deep);opacity:.5}
   #stage .ver{position:absolute;right:10px;bottom:6px;z-index:6;font-size:11px;font-weight:700;
     color:var(--deep);opacity:.45;pointer-events:none;text-shadow:0 1px 0 #fff}
@@ -519,26 +538,23 @@
     #dollSlot{height:88%}
     #arch{height:70%}
     .thumb{height:92px}
+    /* narrow: shrink the title so it wraps left of the HUD chips instead of under them */
+    #title{font-size:18px;max-width:44vw}
   }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="stage">
-    <h1 id="title">Theas <span>Motestudio</span></h1>
+    <h1 id="title">Theas <span>Stjerneeventyr</span></h1>
     <div id="hud">
       <span class="chip">💎 <span id="gems">0</span></span>
-      <button class="chip fsbtn" title="Fullskjerm">⛶</button>
       <button class="chip" id="mute">🔊</button>
       <button class="chip" id="resetbtn" title="Start på nytt">🔄</button>
     </div>
     <div class="decor" id="arch"></div>
     <div class="decor glow" style="top:14%;left:10%"></div>
     <div class="decor glow" style="top:10%;right:12%"></div>
-    <span class="amb" style="top:18%;left:10%">✨</span>
-    <span class="amb" style="top:32%;right:12%;animation-delay:-2s">💖</span>
-    <span class="amb" style="top:62%;left:7%;animation-delay:-4s">✨</span>
-    <span class="amb" style="top:11%;right:32%;animation-delay:-5s">🦋</span>
     <div id="dollSlot"><div id="doll"><img id="dollimg" alt=""></div></div>
     <span id="stagepet" title="Vaffel">🐶</span>
     <div id="lookname"></div>
@@ -572,7 +588,6 @@
     <span id="tplace"></span>
     <span style="display:flex;gap:8px;align-items:center">
       <span class="chip" id="quest" style="display:none"></span>
-      <button class="chip fsbtn" title="Fullskjerm">⛶</button>
       <span class="chip">💎 <span id="tgems">0</span></span>
     </span>
   </div>
@@ -580,6 +595,7 @@
   <button class="edge" id="goR">❯</button>
   <div id="walker"><div id="flip"></div></div>
   <span id="pet">🐕</span>
+  <div id="coach">Trykk der du vil gå 👆</div>
   <div id="mirror"><div id="mirrorPan"></div></div>
   <div id="battle">
     <div id="bhint">TRYKK PÅ MONSTERET!</div>
@@ -639,16 +655,16 @@
 </div>
 
 <div id="loader">
-  <h1>Theas <span>Motestudio</span></h1>
-  <div id="loademoji">👗</div>
+  <h1>Theas <span>Stjerneeventyr</span></h1>
+  <p id="loadsub">Mote · magi · et helt eventyr</p>
   <div id="loadbar"><i></i></div>
-  <div id="loadtxt">Laster magi …</div>
-  <button class="bigbtn" id="startbtn" style="display:none">▶️ Spill!</button>
+  <div id="loadtxt">Gjør klar eventyret …</div>
+  <button class="bigbtn" id="startbtn" style="display:none">Spill</button>
   <span class="ver"></span>
 </div>
 
 <script>
-const VERSION = 5;   // bump on every release — shows on the loader + studio corner
+const VERSION = 6;   // bump on every release — shows on the loader + studio corner
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'v' + VERSION);
 
 /* ============ DATA ============ */
@@ -1362,7 +1378,10 @@ function placePet(x, y, dir){          // Vaffel 🐕 trots a step behind
   pet.style.transform = `translateX(-50%)${dir > 0 ? ' scaleX(-1)' : ''}`;
   petX = x;
 }
-function walkTo(x, y, cb){
+const showCoach = () => { if (!localStorage.getItem('thea-walked')) $('coach').classList.add('show'); };
+const hideCoach = () => $('coach').classList.remove('show');
+function walkTo(x, y, cb, system){
+  if (!system){ localStorage.setItem('thea-walked', '1'); hideCoach(); }  // any real walk = lesson learned
   x = Math.max(4, Math.min(96, x));
   y = Math.max(3, Math.min(curP.max || 32, y));
   const dist = Math.hypot((x - pos.x)/100 * town.clientWidth, (y - pos.y)/100 * town.clientHeight);
@@ -1583,16 +1602,11 @@ function showScene(id, from){
       const d = document.createElement('div');
       d.className = 'hot' + (h.badge ? '' : ' subtle');
       d.style.cssText = `left:${h.x}%;bottom:${h.y}%;width:${h.w}%;height:${h.h}%`;
-      if (h.badge) d.innerHTML = `<span class="hotbadge">${h.badge}</span>`;
+      // painted scenes already show the object → skip the floating emoji badge, keep the glow
+      if (h.badge && !photo) d.innerHTML = `<span class="hotbadge">${h.badge}</span>`;
       if (h.to){ d.classList.add('door'); d.insertAdjacentHTML('beforeend', '<span class="hotlabel">Gå inn</span>'); }
       d.onclick = () => (p.closeup || !h.walk) ? doHot(h) : walkTo(h.walk[0], h.walk[1], () => doHot(h));
       sceneEl.appendChild(d);
-    });
-    (p.amb || []).forEach((a, i) => {
-      const s = document.createElement('span');
-      s.className = 'amb'; s.textContent = '✨';
-      s.style.cssText = `left:${a.x}%;bottom:${a.y}%;animation-delay:-${i*2.3}s`;
-      sceneEl.appendChild(s);
     });
     $('tplace').textContent = p.name;
     setEdges(id);
@@ -1609,7 +1623,8 @@ function showScene(id, from){
       pet.style.transition = 'none'; pet.style.display = 'block';
       placePet(from === 'R' ? 97 : 3, 9, from === 'R' ? -1 : 1);
     } else pet.style.display = 'none';
-    requestAnimationFrame(() => requestAnimationFrame(() => walkTo(from === 'R' ? 70 : 30, 12)));
+    requestAnimationFrame(() => requestAnimationFrame(() => walkTo(from === 'R' ? 70 : 30, 12, null, true)));
+    showCoach();
   } else $('pet').style.display = 'none';
 }
 /* levels: the shadows sealed the gates — pay gems once to break each seal */
@@ -1663,13 +1678,13 @@ function startTown(dest){
   if (story.stage === 0) storyShow([
     'Natten kom til byen …<br>og med den: SKYGGEMONSTRENE! 👹',
     'De har stjålet byens <b>Stjernediamant</b>! 💎',
-    'Samle <b>8 💎</b> og jag bort<br><b>3 monstre</b> for å vinne den tilbake!',
+    'Saml 💎 for å fylle <b>Stjernekraften ⭐</b><br>og jag bort <b>3 monstre</b>!',
     'Og psst … prinsessen på slottet<br>inviterer de modigste til BALL! 👑',
   ], () => { story.stage = 1; saveStory(); updateQuest(); });
 }
 function exitTown(){
   clearTimeout(walkTimer);
-  closeSheet();
+  closeSheet(); hideCoach();
   town.classList.remove('open', 'closeup');
   walker.classList.remove('walking');
   flipEl.style.transform = '';
@@ -1783,7 +1798,8 @@ function updateQuest(){
   const q = $('quest');
   if (story.stage === 1){
     q.style.display = '';
-    q.textContent = `💎 ${Math.min(story.gems, STORY_GOAL.gems)}/${STORY_GOAL.gems} · 👹 ${Math.min(story.mon, STORY_GOAL.mon)}/${STORY_GOAL.mon}`;
+    // ⭐ = quest progress (star power), distinct from the 💎 wallet so diamonds aren't shown twice
+    q.textContent = `⭐ ${Math.min(story.gems, STORY_GOAL.gems)}/${STORY_GOAL.gems} · 👹 ${Math.min(story.mon, STORY_GOAL.mon)}/${STORY_GOAL.mon}`;
   } else if (story.stage >= 3){
     q.style.display = ''; q.textContent = '⭐ Byens helt!';
   } else q.style.display = 'none';
@@ -2008,14 +2024,8 @@ function goFS(){
   const r = canFS.call(document.documentElement);
   r && r.catch && r.catch(()=>{});
 }
-document.querySelectorAll('.fsbtn').forEach(b => {
-  if (!canFS){ b.style.display = 'none'; return; }
-  b.onclick = () => {
-    if (document.fullscreenElement || document.webkitFullscreenElement)
-      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-    else goFS();
-  };
-});
+// fullscreen is entered once on the "Spill" tap (goFS below); no in-game toggle button
+// so the browser's exit-fullscreen control never crowds the Hjem/Kart buttons
 
 /* block pinch/double-tap zoom — walking felt like zooming in and out */
 ['gesturestart','gesturechange','gestureend'].forEach(t =>
@@ -2051,7 +2061,7 @@ $('resetbtn').onclick = () => {
   ]).then(() => {
     bar.style.width = '100%';
     $('loadtxt').style.display = 'none';
-    $('loademoji').textContent = '💖';
+    $('loadbar').style.display = 'none';
     $('startbtn').style.display = '';
   });
   $('startbtn').onclick = () => {
