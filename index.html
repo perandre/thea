@@ -730,7 +730,7 @@
 </div>
 
 <script>
-const VERSION = 11;   // bump on every release — shows on the loader + studio corner
+const VERSION = 12;   // bump on every release — shows on the loader + studio corner
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'v' + VERSION);
 
 /* ============ DATA ============ */
@@ -1792,6 +1792,40 @@ town.addEventListener('pointerdown', e => {
   const r = town.getBoundingClientRect();
   walkTo((e.clientX - r.left) / r.width * 100, (1 - (e.clientY - r.top) / r.height) * 100);
 });
+
+/* touch polish: a child instinctively grabs Thea and drags her. Tap-to-walk stays
+   the primary control; this only kicks in when the gesture starts ON the doll.
+   ponytail: guard inBattle explicitly — #walker is lifted above the battle overlay. */
+let dragPt = null, dragXY = null, dragRAF = 0;
+walker.addEventListener('pointerdown', e => {
+  if (curP.closeup || inBattle || !town.classList.contains('open')) return;
+  e.stopPropagation();                       // don't also fire tap-to-walk on the town
+  dragPt = e.pointerId; dragXY = null;
+  clearTimeout(walkTimer); walker.classList.remove('walking');
+  walker.style.transition = 'none';          // follow the finger, no easing
+  try { walker.setPointerCapture(e.pointerId); } catch(_){}  // keep events even off the doll
+});
+walker.addEventListener('pointermove', e => {
+  if (dragPt !== e.pointerId) return;
+  const r = town.getBoundingClientRect();
+  const x = Math.max(4, Math.min(96, (e.clientX - r.left) / r.width * 100));
+  const y = Math.max(3, Math.min(curP.max || 32, (1 - (e.clientY - r.top) / r.height) * 100));
+  if (Math.abs(x - pos.x) > 1) flipEl.style.transform = x < pos.x ? 'scaleX(-1)' : 'scaleX(1)';
+  dragXY = {x, y};
+  if (!dragRAF) dragRAF = requestAnimationFrame(() => {  // throttle to one paint per frame
+    dragRAF = 0;
+    if (dragXY){ placeDoll(dragXY.x, dragXY.y); pos = dragXY; }
+  });
+});
+function endDrag(e){
+  if (dragPt !== e.pointerId) return;
+  dragPt = null;
+  if (dragRAF){ cancelAnimationFrame(dragRAF); dragRAF = 0; }
+  if (dragXY){ placeDoll(dragXY.x, dragXY.y); pos = dragXY; }
+  checkPickups(); maybeMonster();            // same payoff as arriving via walkTo
+}
+walker.addEventListener('pointerup', endDrag);
+walker.addEventListener('pointercancel', endDrag);
 function startTown(dest){
   doll.classList.remove('zoom');
   if (au().resume) au().resume();
