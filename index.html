@@ -31,7 +31,8 @@
   }
   button{font-family:inherit;border:none;cursor:pointer;background:none;color:inherit}
 
-  #app{display:flex;height:100dvh}
+  /* vh + fill-available fallbacks: old iPad Safari has no dvh and let the page scroll */
+  #app{display:flex;height:100vh;height:-webkit-fill-available;height:100dvh}
   /* stop pinch/double-tap zoom in the play areas (wardrobe keeps its scroll) */
   #stage,#town,#runway,#loader,#nirvana,#story{touch-action:none}
 
@@ -46,10 +47,9 @@
   #title span{color:var(--gold);text-shadow:0 2px 0 #fff,0 6px 18px rgba(240,184,61,.5)}
   #hud{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;z-index:6;display:flex;gap:8px;align-items:center;
     flex-wrap:wrap;justify-content:flex-end;max-width:62vw}
-  .chip{background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border-radius:999px;
+  .chip{background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;
     padding:7px 14px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(176,39,114,.2)}
-  #mute,#zoombtn,#resetbtn,.fsbtn{font-size:18px;line-height:1}
-  #zoombtn.on{outline:3px solid var(--gold)}
+  #mute,#resetbtn,.fsbtn{font-size:18px;line-height:1}
 
   /* CSS dressing-room décor (hidden if a real backdrop.png exists) */
   .decor{position:absolute;pointer-events:none}
@@ -69,7 +69,7 @@
 
   #lookname{
     position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:5;
-    background:rgba(255,255,255,.88);backdrop-filter:blur(8px);
+    background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
     border:2px solid var(--blush);border-radius:999px;
     padding:8px 26px;font-weight:700;font-size:clamp(15px,2vw,19px);color:var(--deep);
     box-shadow:0 8px 24px rgba(176,39,114,.25);white-space:nowrap;
@@ -78,7 +78,6 @@
   #dollSlot{position:relative;z-index:2;height:84%;display:flex;align-items:flex-end;justify-content:center}
   #doll{
     position:relative;height:100%;aspect-ratio:768/1376;
-    container-type:size;
     filter:drop-shadow(0 14px 16px rgba(120,20,80,.3));
     transition:transform .6s cubic-bezier(.5,0,.3,1);transform-origin:50% 12%;
   }
@@ -106,7 +105,7 @@
   #wardrobe{
     width:min(380px,38vw);height:100%;display:flex;flex-direction:column;z-index:4;
     background:linear-gradient(180deg,rgba(255,255,255,.93),rgba(255,236,246,.93));
-    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
     border-left:3px solid #fff;box-shadow:-12px 0 40px rgba(176,39,114,.18);
   }
   #challenge{
@@ -127,7 +126,7 @@
   #toast.show{opacity:1}
   #rack{
     padding:2px 14px 8px;
-    display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start;
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start;
     grid-auto-rows:max-content; /* Chrome under-measures auto rows here */
   }
   .card{
@@ -139,7 +138,7 @@
   .card.on{outline-color:var(--gold);box-shadow:0 8px 22px rgba(240,184,61,.45)}
   .card.locked{opacity:.65;filter:saturate(.5)}
   /* fixed height: aspect-ratio is ignored during grid row sizing inside buttons */
-  .thumb{height:150px;display:flex;align-items:center;justify-content:center;
+  .thumb{height:110px;display:flex;align-items:center;justify-content:center;
     font-size:40px;position:relative;overflow:hidden}
   .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
   .card b{display:block;padding:7px 6px 9px;font-size:clamp(11px,1.4vw,14px);color:var(--ink)}
@@ -166,7 +165,7 @@
   .mkrow{display:flex;align-items:center;gap:7px;padding:3px 18px 7px;flex-wrap:wrap}
   .mkrow small{width:86px;font-weight:700;font-size:12.5px;color:var(--deep)}
   .dot{
-    width:32px;height:32px;border-radius:50%;border:3px solid #fff;cursor:pointer;
+    width:38px;height:38px;border-radius:50%;border:3px solid #fff;cursor:pointer;
     box-shadow:0 3px 8px rgba(176,39,114,.3);transition:transform .15s;flex-shrink:0;
   }
   .dot:active{transform:scale(.85)}
@@ -190,6 +189,11 @@
   }
   @keyframes throb{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
   #btnrow button:active{transform:scale(.95)}
+  /* town is the main mode until the ball invitation unlocks the moteshow */
+  #showbtn.locked{background:linear-gradient(120deg,#b7a6c8,#8f7fae);box-shadow:none;animation:none}
+  #townbtn.primary{flex:1.6;background:linear-gradient(120deg,var(--pink),#ff2d8f 60%,var(--gold));
+    box-shadow:0 8px 24px rgba(255,45,143,.45), inset 0 -3px 0 rgba(0,0,0,.12);
+    animation:throb 2.2s ease-in-out infinite}
 
   /* ================= RUNWAY ================= */
   #runway{
@@ -259,7 +263,7 @@
   #result{
     position:absolute;inset:0;z-index:12;display:none;flex-direction:column;
     align-items:center;justify-content:center;gap:14px;
-    background:rgba(40,6,34,.55);backdrop-filter:blur(6px);text-align:center;
+    background:rgba(40,6,34,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);text-align:center;
   }
   #result.show{display:flex}
   #result h2{
@@ -311,18 +315,28 @@
   #walker.walking #doll{animation:strut .45s ease-in-out infinite alternate}
   .edge{position:absolute;top:calc(50% - min(48px,7.5vmin));z-index:215;
     width:min(96px,15vmin);height:min(96px,15vmin);border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
     font-size:min(44px,7vmin);font-weight:900;color:#fff;line-height:1;
     background:linear-gradient(140deg,var(--pink),#ff2d8f 55%,var(--gold));
     border:4px solid #fff;text-shadow:0 3px 8px rgba(90,23,64,.45);
     box-shadow:0 10px 28px rgba(255,45,143,.55),0 0 0 7px rgba(255,255,255,.22);
     animation:throb 1.6s ease-in-out infinite}
+  .edge small{font-size:min(13px,2.2vmin);font-weight:700;line-height:1.3;text-shadow:none}
+  .edge.lockedge{background:linear-gradient(140deg,#8f7fae,#5f4d85);font-size:min(28px,4.6vmin)}
   #goL{left:12px}#goR{right:12px}
   /* glowing hotspots mapped onto painted doors/racks/products in the env PNGs */
   .hot{position:absolute;cursor:pointer;z-index:140;border-radius:18px;
     background:radial-gradient(ellipse at 50% 85%,rgba(255,220,140,.3),transparent 70%);
     animation:hotpulse 2.6s ease-in-out infinite}
   .hot.subtle{background:radial-gradient(ellipse,rgba(255,220,140,.22),transparent 70%)}
+  /* entrances get an unmissable dashed outline + label */
+  .hot.door{border:3px dashed rgba(255,255,255,.95);
+    box-shadow:0 0 0 4px rgba(240,184,61,.35), inset 0 0 40px rgba(255,255,255,.28);
+    background:radial-gradient(ellipse at 50% 85%, rgba(255,220,140,.42), rgba(255,255,255,.12) 70%)}
+  .hotlabel{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+    background:rgba(255,255,255,.92);color:var(--deep);font-weight:700;
+    font-size:clamp(11px,1.8vmin,14px);padding:3px 10px;border-radius:999px;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(176,39,114,.35);pointer-events:none}
   @keyframes hotpulse{0%,100%{opacity:.45}50%{opacity:1}}
   .hotbadge{position:absolute;left:50%;top:-16px;font-size:clamp(22px,3.4vmin,32px);
     animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 3px 6px rgba(90,23,64,.4));pointer-events:none}
@@ -339,20 +353,70 @@
   #mirrorPan #doll{height:100%}
   #town.closeup #walker,#town.closeup .edge{display:none}
   #town.closeup #mirror{display:block}
-  .mkpop{display:flex;gap:9px;align-items:center}
+  /* Vaffel the puppy: trots behind the doll in town, naps in the studio */
+  #pet{position:absolute;line-height:1;pointer-events:none;display:none;
+    filter:drop-shadow(0 4px 6px rgba(90,23,64,.4))}
+  #stagepet{position:absolute;left:7%;bottom:5%;font-size:min(9vmin,60px);z-index:3;cursor:pointer;
+    display:none;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(120,20,80,.3))}
+  /* vanity: all palettes in one big-dot bottom sheet */
+  #mksheet{position:absolute;left:0;right:0;bottom:0;z-index:230;display:flex;flex-direction:column;gap:4px;
+    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(176,39,114,.25);
+    animation:sheetup .35s cubic-bezier(.34,1.56,.64,1)}
+  #mksheet .mkrow{padding:4px 0}
+  #mksheet .dot{width:48px;height:48px}
+  #mksheet .mkrow small{width:100px;font-size:14px}
   /* boutique rack: bottom sheet of unlocked looks */
   #racksheet{position:absolute;left:0;right:0;bottom:0;z-index:230;display:flex;gap:10px;
     padding:12px 14px calc(12px + env(safe-area-inset-bottom));overflow-x:auto;
-    background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-radius:24px 24px 0 0;
+    background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:24px 24px 0 0;
     box-shadow:0 -10px 40px rgba(176,39,114,.25);animation:sheetup .35s cubic-bezier(.34,1.56,.64,1)}
   @keyframes sheetup{from{transform:translateY(100%)}to{transform:translateY(0)}}
   #racksheet .card{flex:0 0 106px}
   #racksheet .thumb{height:106px}
 
+  /* ================= WORLD MAP ================= */
+  #worldmap{position:fixed;inset:0;z-index:25;display:none;flex-direction:column;align-items:center;gap:10px;
+    padding:max(16px,env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:
+      radial-gradient(ellipse 60% 50% at 30% 20%, #ffe3f2 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 78% 12%, #ffe9c9 0%, transparent 70%),
+      linear-gradient(180deg,#ffd2e8,#f4bcdb 60%,#e8a9cc)}
+  #worldmap.on{display:flex}
+  #maphead{display:flex;align-items:center;gap:14px;flex-shrink:0}
+  #maphead h2{font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+    font-size:clamp(24px,5vw,40px);color:var(--deep);
+    text-shadow:0 2px 0 #fff,0 6px 18px rgba(176,39,114,.35)}
+  #maphint{font-weight:700;font-size:clamp(13px,2vw,16px);color:var(--deep);text-align:center;
+    min-height:1.5em;flex-shrink:0}
+  #maphint.alert{color:#c2185b;animation:throb .9s ease-in-out 3}
+  /* margin:auto = vertically centered when there is room, top-aligned when scrolling */
+  #mapgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,42vw),1fr));gap:12px;
+    width:100%;max-width:900px;margin:auto 0}
+  .wcard{position:relative;background:#fff;border-radius:20px;overflow:hidden;cursor:pointer;
+    text-align:center;box-shadow:0 8px 22px rgba(176,39,114,.22);transition:transform .18s}
+  .wcard:active{transform:scale(.94)}
+  .wthumb{height:clamp(90px,16vh,140px);background-size:cover;background-position:center;
+    display:flex;align-items:center;justify-content:center;font-size:48px}
+  .wcard b{display:block;padding:8px 8px 2px;font-size:clamp(13px,1.8vw,16px);color:var(--ink)}
+  .wcard small{display:block;padding:0 8px 10px;font-weight:700;font-size:clamp(11px,1.5vw,13px);
+    color:var(--deep);opacity:.75}
+  .wcard.locked .wthumb{filter:grayscale(.7) brightness(.72)}
+  .wlock{position:absolute;left:0;right:0;top:0;height:clamp(90px,16vh,140px);z-index:2;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    font-size:34px;text-shadow:0 3px 10px rgba(0,0,0,.5)}
+  .wlock em{font-style:normal;font-weight:700;font-size:clamp(11px,1.6vw,13px);color:#fff;
+    background:rgba(90,23,64,.9);padding:2px 12px;border-radius:999px;max-width:92%}
+  /* affordable = golden pulse: "you can open me NOW" */
+  .wcard.afford{outline:3px solid var(--gold);animation:throb 1.6s ease-in-out infinite}
+  .wcard.afford .wlock em{background:linear-gradient(120deg,var(--pink),#ff2d8f)}
+
   /* ================= PHOTO ================= */
   #photo{
     position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
-    background:rgba(40,6,34,.6);backdrop-filter:blur(8px);
+    background:rgba(40,6,34,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   }
   #photo.show{display:flex}
   #polaroid{
@@ -389,10 +453,13 @@
   #loadbar i{display:block;height:100%;width:5%;border-radius:999px;transition:width .35s;
     background:linear-gradient(90deg,var(--pink),var(--gold))}
   #loadtxt{font-weight:700;color:var(--deep);opacity:.75}
+  #loader .ver{font-size:13px;font-weight:700;color:var(--deep);opacity:.5}
+  #stage .ver{position:absolute;right:10px;bottom:6px;z-index:6;font-size:11px;font-weight:700;
+    color:var(--deep);opacity:.45;pointer-events:none;text-shadow:0 1px 0 #fff}
 
   /* ================= STORY ================= */
   #story{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
-    padding:20px;background:rgba(30,4,26,.66);backdrop-filter:blur(6px)}
+    padding:20px;background:rgba(30,4,26,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
   #story.on{display:flex}
   #storycard{background:linear-gradient(160deg,#fff,#ffe9f4);border:3px solid var(--gold);
     border-radius:26px;max-width:520px;padding:26px 28px 18px;text-align:center;
@@ -414,21 +481,22 @@
   #monster{position:absolute;transform:translate(-50%,50%);cursor:pointer;line-height:1;
     filter:drop-shadow(0 0 26px rgba(255,30,30,.9)) saturate(1.4);
     animation:monwob .3s ease-in-out infinite alternate}
-  @keyframes monwob{from{rotate:-7deg;scale:1}to{rotate:7deg;scale:1.08}}
+  /* transform-based keyframes: individual rotate/translate props need Safari 14.1+ */
+  @keyframes monwob{from{transform:translate(-50%,50%) rotate(-7deg)}to{transform:translate(-50%,50%) rotate(7deg) scale(1.08)}}
   #town.shake{animation:shake .45s}
-  @keyframes shake{0%,100%{translate:0 0}20%{translate:-12px 6px}40%{translate:10px -8px}60%{translate:-8px 4px}80%{translate:6px -3px}}
+  @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-12px,6px)}40%{transform:translate(10px,-8px)}60%{transform:translate(-8px,4px)}80%{transform:translate(6px,-3px)}}
   #town.battling #walker{z-index:355!important} /* the doll stays lit above the dark overlay */
 
   /* ================= NIRVANA ================= */
   #nirvana{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;
     justify-content:center;gap:12px;overflow:hidden;background:#1b0517}
   #nirvana.on{display:flex}
-  #nvbg{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;translate:-50% -50%;
+  #nvbg{position:absolute;left:50%;top:50%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;
     background:conic-gradient(from 0deg,#ff4fa3,#ffb84f,#fff64f,#6bff8a,#4fd8ff,#8657d8,#ff4fa3);
     animation:nvrot 5s linear infinite, nvhue 3s linear infinite}
-  @keyframes nvrot{to{rotate:360deg}}
+  @keyframes nvrot{from{transform:rotate(0)}to{transform:rotate(360deg)}}
   @keyframes nvhue{to{filter:hue-rotate(360deg)}}
-  #nvglow{position:absolute;left:50%;top:50%;width:120vmin;height:120vmin;translate:-50% -50%;border-radius:50%;
+  #nvglow{position:absolute;left:50%;top:50%;width:120vmin;height:120vmin;margin:-60vmin 0 0 -60vmin;border-radius:50%;
     background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(255,255,255,.35) 40%,transparent 70%);
     animation:throb 1s ease-in-out infinite}
   #nvtitle{position:relative;z-index:2;font-family:'Fraunces',serif;font-style:italic;font-weight:900;
@@ -438,7 +506,7 @@
     perspective:900px}
   #nvslot #doll{animation:pirouette 1s linear infinite}
   @keyframes pirouette{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
-  #nvgem{position:absolute;left:50%;top:-16%;translate:-50%;font-size:9vmin;z-index:3;
+  #nvgem{position:absolute;left:50%;top:-16%;margin-left:-4.5vmin;font-size:9vmin;z-index:3;
     animation:hop 1.2s ease-in-out infinite;filter:drop-shadow(0 0 22px #4fd8ff)}
   #nvmsg{position:relative;z-index:2;font-weight:700;font-size:clamp(15px,3vw,22px);color:#fff;
     text-shadow:0 2px 10px rgba(90,23,64,.8)}
@@ -450,7 +518,7 @@
     #wardrobe{width:100%;height:46%;border-left:none;border-top:3px solid #fff}
     #dollSlot{height:88%}
     #arch{height:70%}
-    .thumb{height:110px}
+    .thumb{height:92px}
   }
 </style>
 </head>
@@ -460,7 +528,6 @@
     <h1 id="title">Theas <span>Motestudio</span></h1>
     <div id="hud">
       <span class="chip">💎 <span id="gems">0</span></span>
-      <button class="chip" id="zoombtn" title="Zoom">🔍</button>
       <button class="chip fsbtn" title="Fullskjerm">⛶</button>
       <button class="chip" id="mute">🔊</button>
       <button class="chip" id="resetbtn" title="Start på nytt">🔄</button>
@@ -473,7 +540,9 @@
     <span class="amb" style="top:62%;left:7%;animation-delay:-4s">✨</span>
     <span class="amb" style="top:11%;right:32%;animation-delay:-5s">🦋</span>
     <div id="dollSlot"><div id="doll"><img id="dollimg" alt=""></div></div>
+    <span id="stagepet" title="Vaffel">🐶</span>
     <div id="lookname"></div>
+    <span class="ver"></span>
   </div>
 
   <div id="wardrobe">
@@ -487,7 +556,7 @@
       <div id="mkrows"></div>
     </div>
     <div id="btnrow">
-      <button id="showbtn">✨ Moteshow!</button>
+      <button id="showbtn">Moteshow!</button>
       <button id="townbtn">🗺️ På tur!</button>
     </div>
   </div>
@@ -496,7 +565,10 @@
 <div id="town">
   <div id="scene"></div>
   <div id="townhud">
-    <button class="chip" id="homebtn">🏠 Hjem</button>
+    <span style="display:flex;gap:8px;align-items:center">
+      <button class="chip" id="homebtn">🏠 Hjem</button>
+      <button class="chip" id="mapbtn">🗺️ Kart</button>
+    </span>
     <span id="tplace"></span>
     <span style="display:flex;gap:8px;align-items:center">
       <span class="chip" id="quest" style="display:none"></span>
@@ -507,11 +579,22 @@
   <button class="edge" id="goL">❮</button>
   <button class="edge" id="goR">❯</button>
   <div id="walker"><div id="flip"></div></div>
+  <span id="pet">🐕</span>
   <div id="mirror"><div id="mirrorPan"></div></div>
   <div id="battle">
-    <div id="bhint">😱 TRYKK PÅ MONSTERET! 😱</div>
+    <div id="bhint">TRYKK PÅ MONSTERET!</div>
     <span id="monster"></span>
   </div>
+</div>
+
+<div id="worldmap">
+  <div id="maphead">
+    <h2>Eventyrkartet</h2>
+    <span class="chip">💎 <span id="mgems">0</span></span>
+  </div>
+  <p id="maphint"></p>
+  <div id="mapgrid"></div>
+  <button class="bigbtn" id="mapclose">Lukk kartet</button>
 </div>
 
 <div id="runway">
@@ -527,7 +610,7 @@
     <h2 id="yay">FANTASTISK!</h2>
     <div id="stars"><span>⭐</span><span>⭐</span><span>⭐</span></div>
     <div id="bonus"></div>
-    <button class="bigbtn" id="againbtn">💃 En gang til!</button>
+    <button class="bigbtn" id="againbtn">En gang til!</button>
     <button class="bigbtn alt" id="photobtn">📸 Ta bilde</button>
     <button class="bigbtn ghost" id="backbtn">Tilbake til studio</button>
   </div>
@@ -545,13 +628,13 @@
 </div>
 <div id="whiteflash"></div>
 
-<div id="story"><div id="storycard"><p id="storytext"></p><small>Trykk for å fortsette ✨</small></div></div>
+<div id="story"><div id="storycard"><p id="storytext"></p><small>Trykk for å fortsette</small></div></div>
 
 <div id="nirvana">
   <div id="nvbg"></div><div id="nvglow"></div>
-  <h2 id="nvtitle">✨ STJERNEDIAMANTEN ER DIN! ✨</h2>
+  <h2 id="nvtitle">STJERNEDIAMANTEN ER DIN!</h2>
   <div id="nvslot"><span id="nvgem">💎</span></div>
-  <div id="nvmsg">+20 💎 · Du reddet byen! 👑</div>
+  <div id="nvmsg">+20 💎 · Du reddet byen!</div>
   <button class="bigbtn" id="nvdone" style="display:none">⭐ Tilbake</button>
 </div>
 
@@ -561,9 +644,13 @@
   <div id="loadbar"><i></i></div>
   <div id="loadtxt">Laster magi …</div>
   <button class="bigbtn" id="startbtn" style="display:none">▶️ Spill!</button>
+  <span class="ver"></span>
 </div>
 
 <script>
+const VERSION = 5;   // bump on every release — shows on the loader + studio corner
+document.querySelectorAll('.ver').forEach(e => e.textContent = 'v' + VERSION);
+
 /* ============ DATA ============ */
 // Drop new Gemini PNGs into assets/ with these names — they unlock automatically.
 const LOOKS = [
@@ -615,12 +702,14 @@ const state = {
   makeup: JSON.parse(localStorage.getItem('thea-makeup') || '{}'),
   gems: +(localStorage.getItem('thea-gems') || 0),
   muted: localStorage.getItem('thea-mute') === '1',
+  unlocked: new Set(JSON.parse(localStorage.getItem('thea-unlocked') || '[]')),  // levels, ball, dog
 };
 const save = () => {
   localStorage.setItem('thea-accs', JSON.stringify([...state.accs]));
   localStorage.setItem('thea-owned', JSON.stringify([...state.owned]));
   localStorage.setItem('thea-makeup', JSON.stringify(state.makeup));
   localStorage.setItem('thea-gems', state.gems);
+  localStorage.setItem('thea-unlocked', JSON.stringify([...state.unlocked]));
 };
 
 /* ============ SOUND (tiny WebAudio synth) ============ */
@@ -813,14 +902,14 @@ function renderAccs(){
       a.aura.forEach(([x,y],i) => {
         const s = document.createElement('span');
         s.className = 'acc aura'; s.textContent = '✨';
-        s.style.cssText = `left:${x}%;top:${y}%;font-size:9cqw;animation-delay:-${i*1.1}s`;
+        s.style.cssText = `left:${x}%;top:${y}%;font-size:calc(var(--dw) * .09);animation-delay:-${i*1.1}s`;
         doll.appendChild(s);
       });
       return;
     }
     const s = document.createElement('span');
     s.className = 'acc'; s.textContent = a.emoji;
-    s.style.cssText = `left:${a.x}%;top:${a.y}%;font-size:${a.s}cqw;rotate:${a.r}deg`;
+    s.style.cssText = `left:${a.x}%;top:${a.y}%;font-size:calc(var(--dw) * ${a.s/100});transform:translate(-50%,-50%) rotate(${a.r}deg)`;
     doll.appendChild(s);
   });
 }
@@ -832,7 +921,7 @@ function renderMakeup(){
     m.blobs.forEach(b => {
       const el = document.createElement('div');
       el.className = 'mk';
-      el.style.cssText = `left:${b.x}%;top:${b.y}%;width:${b.w}cqw;height:${b.h}cqw;
+      el.style.cssText = `left:${b.x}%;top:${b.y}%;width:calc(var(--dw) * ${b.w/100});height:calc(var(--dw) * ${b.h/100});
         background:radial-gradient(ellipse, ${color} 0%, transparent 68%);opacity:.6`;
       doll.appendChild(el);
     });
@@ -840,7 +929,7 @@ function renderMakeup(){
 }
 function wear(look, animate=true){
   state.look = look;
-  $('lookname').textContent = '✨ ' + look.name + ' ✨';
+  $('lookname').textContent = look.name;
   dollImg.src = 'assets/' + look.file + '.png';          // raw first, cutout swaps in
   cutout(look.file).then(url => { if (state.look === look) dollImg.src = url; }).catch(()=>{});
   if (animate){
@@ -943,7 +1032,7 @@ MAKEUP.forEach(m => {
       renderMakeup(); save(); snd.pop();
       row.querySelectorAll('.dot').forEach(x => x.classList.remove('on'));
       d.classList.add('on');
-      doll.classList.add('zoom'); $('zoombtn').classList.add('on');   // zoom to see the face
+      doll.classList.add('zoom');   // zoom to see the face
     };
     return d;
   };
@@ -953,10 +1042,8 @@ MAKEUP.forEach(m => {
 });
 renderMakeup();
 
-$('zoombtn').onclick = () => {
-  const on = doll.classList.toggle('zoom');
-  $('zoombtn').classList.toggle('on', on);
-};
+/* touch-first zoom: tap the doll itself to zoom in/out */
+$('dollSlot').addEventListener('click', () => doll.classList.toggle('zoom'));
 
 /* ============ CHALLENGE ============ */
 const day = Math.floor(Date.now() / 864e5);
@@ -1007,7 +1094,7 @@ function beginWalk(){
 function startShow(){
   if (!state.look) return;
   if (au().resume) au().resume();
-  doll.classList.remove('zoom'); $('zoombtn').classList.remove('on');
+  doll.classList.remove('zoom');
   runway.classList.add('open');
   startMusic();                                 // disco for the catwalk
   $('result').classList.remove('show');
@@ -1054,7 +1141,17 @@ function closeRunway(){
   dollSlot.appendChild(doll);                   // doll back to the studio
   startMusic();                                 // back to the studio track
 }
-$('showbtn').onclick = startShow;
+$('showbtn').onclick = () => {
+  if (state.unlocked.has('ball')) return startShow();
+  snd.no();
+  storyShow(['Moteshowet ER det kongelige ballet!','Besøk prinsessen på slottet<br>for å få invitasjon! 👸']);
+};
+function refreshModes(){   // town is the main mode until the ball is unlocked
+  const locked = !state.unlocked.has('ball');
+  $('showbtn').classList.toggle('locked', locked);
+  $('showbtn').innerHTML = locked ? '🔒 Moteshow' : 'Moteshow!';
+  $('townbtn').classList.toggle('primary', locked);
+}
 $('againbtn').onclick = () => {
   $('result').classList.remove('show');
   slot.classList.remove('walking'); void slot.offsetWidth;
@@ -1199,9 +1296,9 @@ const SCENES = {
    props:[
      {e:'🌈',x:76,y:60,s:18},{e:'☁️',x:18,y:82,s:10},{e:'☁️',x:50,y:88,s:7},
      {e:'🌳',x:10,y:32,s:24},{e:'🌳',x:88,y:33,s:19},{e:'⛲',x:48,y:33,s:15},
-     {e:'🌷',x:28,y:22,s:6},{e:'🌷',x:63,y:15,s:7},{e:'🦆',x:38,y:28,s:6},
+     {e:'🦆',x:38,y:28,s:6},
    ],
-   items:[{x:42,y:8},{x:58,y:27},{x:80,y:7}],
+   items:[{x:42,y:8},{x:58,y:27},{x:80,y:7},{x:28,y:22,e:'🌷'},{x:63,y:15,e:'🌷'}],
    npc:{e:'🦄',name:'Stjerne',x:14,y:7,s:14,snd:'neigh',lines:[
      'Wow! Du glitrer mer enn hornet mitt! ✨','Vil du ri på regnbuen min? 🌈','Knegg! Så fin du er i dag! 💜']},
   },
@@ -1210,9 +1307,9 @@ const SCENES = {
    props:[
      {e:'☀️',x:84,y:82,s:11},{e:'⛵',x:26,y:42,s:8},{e:'🐬',x:55,y:38,s:6},
      {e:'🌴',x:8,y:30,s:22},{e:'⛱️',x:74,y:22,s:15},
-     {e:'🐚',x:44,y:8,s:4},{e:'🦀',x:30,y:5,s:5},
+     {e:'🦀',x:30,y:5,s:5},
    ],
-   items:[{x:18,y:8},{x:50,y:22},{x:88,y:10}],
+   items:[{x:18,y:8},{x:50,y:22},{x:88,y:10},{x:44,y:8,e:'🐚'}],
    npc:{e:'🧜‍♀️',name:'Perla',x:62,y:29,s:13,snd:'splash',lines:[
      'Plask! Du er finere enn en perle! 🐚','Havet hvisker om stilen din! 🌊','Bli med og syng! La-la-laaa! 🎶']},
   },
@@ -1220,9 +1317,9 @@ const SCENES = {
    bg:'linear-gradient(180deg,#e8c9ff 0%,#ffd6f0 58%,#c9a0e8 66%,#e0bdf4 68%,#d2adf0 100%)',
    props:[
      {e:'🏰',x:50,y:34,s:34},{e:'☁️',x:12,y:78,s:9},{e:'☁️',x:85,y:84,s:8},{e:'🕊️',x:28,y:68,s:5},
-     {e:'🌹',x:16,y:18,s:7},{e:'🌹',x:82,y:12,s:7},{e:'⭐',x:70,y:74,s:4},
+     {e:'⭐',x:70,y:74,s:4},
    ],
-   items:[{x:24,y:7},{x:70,y:25},{x:44,y:12}],
+   items:[{x:24,y:7},{x:70,y:25},{x:44,y:12},{x:16,y:18,e:'🌹'},{x:82,y:12,e:'🌹'}],
    npc:{e:'👸',name:'Prinsesse Rosa',x:66,y:8,s:13,lines:[
      'Velkommen til slottet mitt! 👑','Du MÅ komme på ballet i kveld! 💃','Så elegant! Helt kongelig! 🌹']},
   },
@@ -1255,6 +1352,16 @@ function placeDoll(x, y){
   walker.style.transform = `translateX(-50%) scale(${depth(y)})`;
   walker.style.zIndex = Math.round(200 - y * 2);
 }
+let petTimer = null, petX = 50;
+function placePet(x, y, dir){          // Vaffel 🐕 trots a step behind
+  const pet = $('pet');
+  pet.style.left = x + '%';
+  pet.style.bottom = y + '%';
+  pet.style.fontSize = (7 * depth(y)).toFixed(1) + 'vmin';
+  pet.style.zIndex = Math.round(200 - y * 2);
+  pet.style.transform = `translateX(-50%)${dir > 0 ? ' scaleX(-1)' : ''}`;
+  petX = x;
+}
 function walkTo(x, y, cb){
   x = Math.max(4, Math.min(96, x));
   y = Math.max(3, Math.min(curP.max || 32, y));
@@ -1275,6 +1382,15 @@ function walkTo(x, y, cb){
     checkPickups();
     cb ? cb() : maybeMonster();      // surprise ambush only on free walks
   }, d);
+  if (state.unlocked.has('dog') && !curP.closeup){
+    clearTimeout(petTimer);
+    petTimer = setTimeout(() => {    // the puppy reacts a beat later
+      const pet = $('pet');
+      pet.style.display = 'block';
+      pet.style.transition = `left ${d}ms linear, bottom ${d}ms linear, font-size ${d}ms linear`;
+      placePet(x + (x > 50 ? -7 : 7), Math.max(3, y - 1), x < petX ? -1 : 1);
+    }, 240);
+  }
 }
 function floatUp(txt, x, y){
   const h = document.createElement('span');
@@ -1320,10 +1436,19 @@ function greetNpc(){
     snd.fanfare(); sparkle(town, 14);
   } else snd.heart();
   bubble(`<b>${n.name}:</b> ${line}`, n.x, n.y + n.s + 8);
+  if (p.id === 'slott' && !state.unlocked.has('ball')){   // the princess invites you
+    state.unlocked.add('ball'); save(); refreshModes();
+    snd.fanfare(); confetti(40, town);
+    storyShow([
+      '👸 Prinsesse Rosa: «Endelig!<br>DU må komme på det kongelige ballet!»',
+      '👑 INVITASJON MOTTATT!',
+      'Det kongelige ballet er åpnet!<br>Du finner det på kartet 🗺️',
+    ]);
+  }
 }
 /* hotspot actions: doors, painted-arrow exits, racks, mirror, fountain, makeup */
 function doHot(h){
-  if (h.mk) return mkPopover(h);
+  if (h.mk) return mkSheet();
   if (h.to) return enterScene(h.to);
   if (h.act === 'exit') return enterScene(curP.exitTo);
   if (h.act === 'home') return exitTown();
@@ -1364,26 +1489,34 @@ function doHot(h){
     }
   }
 }
-// tap a painted product group → color dots pop up; the mirror face updates live
-function mkPopover(h){
-  const m = MAKEUP.find(x => x.id === h.mk);
-  const pop = bubble('', h.x + h.w/2, h.y + h.h + 3, true);
-  pop.classList.add('mkpop');
-  const mkDot = c => {
-    const d = document.createElement('button');
-    d.className = 'dot' + (c ? '' : ' none') + ((state.makeup[m.id] || null) === c ? ' on' : '');
-    if (c) d.style.background = c;
-    d.onclick = () => {
-      state.makeup[m.id] = c;
-      renderMakeup(); save(); snd.pop();
-      pop.querySelectorAll('.dot').forEach(x => x.classList.remove('on'));
-      d.classList.add('on');
-      sparkle($('mirror'), 8);
+// vanity: one bottom sheet with every palette in big dots — the mirror updates live
+function mkSheet(){
+  if ($('mksheet')) return;
+  closeSheet();
+  const sh = document.createElement('div');
+  sh.id = 'mksheet';
+  MAKEUP.forEach(m => {
+    const row = document.createElement('div');
+    row.className = 'mkrow';
+    row.innerHTML = `<small>${m.label}</small>`;
+    const mkDot = c => {
+      const d = document.createElement('button');
+      d.className = 'dot' + (c ? '' : ' none') + ((state.makeup[m.id] || null) === c ? ' on' : '');
+      if (c) d.style.background = c;
+      d.onclick = () => {
+        state.makeup[m.id] = c;
+        renderMakeup(); save(); snd.pop();
+        row.querySelectorAll('.dot').forEach(x => x.classList.remove('on'));
+        d.classList.add('on');
+        sparkle($('mirror'), 8);
+      };
+      return d;
     };
-    return d;
-  };
-  pop.appendChild(mkDot(null));
-  m.colors.forEach(c => pop.appendChild(mkDot(c)));
+    row.appendChild(mkDot(null));
+    m.colors.forEach(c => row.appendChild(mkDot(c)));
+    sh.appendChild(row);
+  });
+  town.appendChild(sh);
 }
 // boutique rack → bottom sheet with every unlocked look, change outfit in-scene
 function openRack(){
@@ -1401,7 +1534,7 @@ function openRack(){
   snd.pop();
   town.appendChild(sh);
 }
-const closeSheet = () => { const s = $('racksheet'); s && s.remove(); };
+const closeSheet = () => ['racksheet','mksheet'].forEach(id => { const s = $(id); s && s.remove(); });
 function enterScene(id){
   const wf = $('whiteflash');
   wf.classList.remove('go'); void wf.offsetWidth; wf.classList.add('go');
@@ -1434,7 +1567,7 @@ function showScene(id, from){
     (p.items || []).forEach(it => {
       if (it.got) return;
       const s = document.createElement('span');
-      s.className = 'titem'; s.textContent = '💎';
+      s.className = 'titem'; s.textContent = it.e || '💎';   // flowers & shells too
       s.style.cssText = `left:${it.x}%;bottom:${it.y}%;font-size:${(6*depth(it.y)).toFixed(1)}vmin;z-index:${Math.round(200-it.y*2)}`;
       s.onclick = () => walkTo(it.x, it.y);
       it.el = s; sceneEl.appendChild(s);
@@ -1451,6 +1584,7 @@ function showScene(id, from){
       d.className = 'hot' + (h.badge ? '' : ' subtle');
       d.style.cssText = `left:${h.x}%;bottom:${h.y}%;width:${h.w}%;height:${h.h}%`;
       if (h.badge) d.innerHTML = `<span class="hotbadge">${h.badge}</span>`;
+      if (h.to){ d.classList.add('door'); d.insertAdjacentHTML('beforeend', '<span class="hotlabel">Gå inn</span>'); }
       d.onclick = () => (p.closeup || !h.walk) ? doHot(h) : walkTo(h.walk[0], h.walk[1], () => doHot(h));
       sceneEl.appendChild(d);
     });
@@ -1461,9 +1595,8 @@ function showScene(id, from){
       sceneEl.appendChild(s);
     });
     $('tplace').textContent = p.name;
-    const idx = STRIP.indexOf(id);
-    $('goL').style.visibility = idx > 0 ? 'visible' : 'hidden';
-    $('goR').style.visibility = idx >= 0 && idx < STRIP.length - 1 ? 'visible' : 'hidden';
+    setEdges(id);
+    if (p.closeup) mkSheet();          // vanity opens with the palettes ready
     sceneEl.classList.remove('fade');
     sceneEl.classList.remove('kb'); void sceneEl.offsetWidth; sceneEl.classList.add('kb');
   }, 300);
@@ -1471,30 +1604,67 @@ function showScene(id, from){
     walker.style.transition = 'none';
     pos = {x: from === 'R' ? 92 : 8, y: 10};
     placeDoll(pos.x, pos.y);
+    const pet = $('pet');
+    if (state.unlocked.has('dog')){
+      pet.style.transition = 'none'; pet.style.display = 'block';
+      placePet(from === 'R' ? 97 : 3, 9, from === 'R' ? -1 : 1);
+    } else pet.style.display = 'none';
     requestAnimationFrame(() => requestAnimationFrame(() => walkTo(from === 'R' ? 70 : 30, 12)));
-  }
+  } else $('pet').style.display = 'none';
 }
-$('goL').onclick = () => walkTo(6, pos.y, () => showScene(STRIP[STRIP.indexOf(cur) - 1], 'R'));
-$('goR').onclick = () => walkTo(94, pos.y, () => showScene(STRIP[STRIP.indexOf(cur) + 1], 'L'));
+/* levels: the shadows sealed the gates — pay gems once to break each seal */
+const UNLOCK = {park:5, strand:10, slott:15};
+function setEdges(id){
+  const idx = STRIP.indexOf(id);
+  const set = (btn, dest, chev) => {
+    if (!dest){ btn.style.visibility = 'hidden'; return; }
+    btn.style.visibility = 'visible';
+    const locked = UNLOCK[dest] && !state.unlocked.has(dest);
+    btn.classList.toggle('lockedge', !!locked);
+    btn.innerHTML = locked ? `🔒<small>${UNLOCK[dest]} 💎</small>` : chev;
+  };
+  set($('goL'), idx > 0 ? STRIP[idx - 1] : null, '❮');
+  set($('goR'), idx >= 0 && idx < STRIP.length - 1 ? STRIP[idx + 1] : null, '❯');
+}
+function tryGo(dir){
+  const dest = STRIP[STRIP.indexOf(cur) + dir];
+  if (!dest) return;
+  const btn = dir < 0 ? $('goL') : $('goR');
+  const cost = UNLOCK[dest];
+  if (cost && !state.unlocked.has(dest)){
+    if (state.gems >= cost){
+      sparkle(town, 24);
+      unlockWorld(dest);
+    } else {
+      snd.no();
+      btn.classList.remove('wiggle'); void btn.offsetWidth; btn.classList.add('wiggle');
+      bubble(`Forseglet av skygger! Du trenger ${cost - state.gems} 💎 til`, 50, 46);
+    }
+    return;
+  }
+  walkTo(dir < 0 ? 6 : 94, pos.y, () => showScene(dest, dir < 0 ? 'R' : 'L'));
+}
+$('goL').onclick = () => tryGo(-1);
+$('goR').onclick = () => tryGo(1);
 town.addEventListener('pointerdown', e => {
-  if (e.target.closest('button,.titem,#npcEl,#townhud,.hot,.bubble,#racksheet,#battle')) return;
+  if (e.target.closest('button,.titem,#npcEl,#townhud,.hot,.bubble,#racksheet,#mksheet,#battle')) return;
+  if (curP.closeup) return;   // vanity: the palette sheet stays put
   closeSheet();
-  town.querySelectorAll('.bubble.mkpop').forEach(b => b.remove());
-  if (curP.closeup) return;
   const r = town.getBoundingClientRect();
   walkTo((e.clientX - r.left) / r.width * 100, (1 - (e.clientY - r.top) / r.height) * 100);
 });
-function startTown(){
-  doll.classList.remove('zoom'); $('zoombtn').classList.remove('on');
+function startTown(dest){
+  doll.classList.remove('zoom');
   if (au().resume) au().resume();
   town.classList.add('open');
   startMusic();                                    // switch to the town track
   setGems(); updateQuest();
-  showScene('grove', 'L');
+  showScene(dest || 'grove', 'L');
   if (story.stage === 0) storyShow([
-    '🌙 Natten kom til byen …<br>og med den: SKYGGEMONSTRENE! 👹',
+    'Natten kom til byen …<br>og med den: SKYGGEMONSTRENE! 👹',
     'De har stjålet byens <b>Stjernediamant</b>! 💎',
-    'Samle <b>8 💎</b> og jag bort <b>3 monstre</b><br>for å vinne den tilbake! 💪',
+    'Samle <b>8 💎</b> og jag bort<br><b>3 monstre</b> for å vinne den tilbake!',
+    'Og psst … prinsessen på slottet<br>inviterer de modigste til BALL! 👑',
   ], () => { story.stage = 1; saveStory(); updateQuest(); });
 }
 function exitTown(){
@@ -1507,8 +1677,89 @@ function exitTown(){
   setAmbience();
   startMusic();                                    // back to the studio track
 }
-$('townbtn').onclick = startTown;
+$('townbtn').onclick = () => openMap();
 $('homebtn').onclick = exitTown;
+$('mapbtn').onclick = () => openMap();
+
+/* ============ WORLD MAP: all worlds as cards — locked ones tease what's coming */
+const WORLDS = [
+  {id:'grove',  sub:'Butikk, kafé og sminkebord'},
+  {id:'park',   sub:'Her bor enhjørningen Stjerne'},
+  {id:'strand', sub:'Her bor havfruen Perla'},
+  {id:'slott',  sub:'Prinsesse Rosa venter på deg'},
+];
+function hintMap(txt, alert){
+  const h = $('maphint');
+  h.textContent = txt;
+  h.classList.remove('alert'); void h.offsetWidth;
+  h.classList.toggle('alert', !!alert);
+}
+const closeMap = () => $('worldmap').classList.remove('on');
+$('mapclose').onclick = closeMap;
+function travelTo(id){
+  if (!town.classList.contains('open')) startTown(id);
+  else if (cur !== id) enterScene(id);
+}
+function unlockWorld(id){
+  const cost = UNLOCK[id];
+  state.gems -= cost; state.unlocked.add(id); save(); setGems();
+  snd.fanfare();
+  storyShow([`${cost} 💎 bryter skyggenes segl …`, `${SCENES[id].name} er åpnet!`],
+    () => { closeMap(); travelTo(id); });
+}
+function openMap(){
+  $('mgems').textContent = state.gems;
+  hintMap('Samle 💎 og lås opp nye verdener!');
+  const grid = $('mapgrid');
+  grid.innerHTML = '';
+  WORLDS.forEach(w => {
+    const p = SCENES[w.id];
+    const cost = UNLOCK[w.id];
+    const locked = cost && !state.unlocked.has(w.id);
+    const icon = p.name.split(' ')[0], title = p.name.slice(icon.length + 1);
+    const url = p.env ? `assets/${p.env}.png` : p.real ? `assets/town-${w.id}.png` : null;
+    const c = document.createElement('div');
+    c.className = 'wcard' + (locked ? ' locked' : '') +
+      (locked && state.gems >= cost ? ' afford' : '');
+    c.innerHTML =
+      `<div class="wthumb" style="${url ? `background-image:url(${url})` : `background:${p.bg}`}">${url ? '' : icon}</div>` +
+      (locked ? `<span class="wlock">🔒<em>${cost} 💎</em></span>` : '') +
+      `<b>${title}</b><small>${w.sub}</small>`;
+    c.onclick = () => {
+      if (locked){
+        if (state.gems >= cost) return unlockWorld(w.id);
+        snd.no();
+        c.classList.remove('wiggle'); void c.offsetWidth; c.classList.add('wiggle');
+        hintMap(`Du trenger ${cost - state.gems} 💎 til for å bryte seglet!`, true);
+        return;
+      }
+      closeMap(); travelTo(w.id);
+    };
+    grid.appendChild(c);
+  });
+  // the royal ball = the runway, presented as the final world to unlock
+  const ball = state.unlocked.has('ball');
+  const c = document.createElement('div');
+  c.className = 'wcard' + (ball ? '' : ' locked');
+  c.innerHTML =
+    `<div class="wthumb" style="background:radial-gradient(ellipse 70% 60% at 50% 0%,#4a1140,#1b0517)">💃</div>` +
+    (ball ? '' : '<span class="wlock">🔒<em>Trenger invitasjon</em></span>') +
+    `<b>Det kongelige ballet</b><small>${ball ? 'Gå catwalken i finstasen!' : 'Prinsessen deler ut invitasjoner'}</small>`;
+  c.onclick = () => {
+    if (!ball){
+      snd.no();
+      c.classList.remove('wiggle'); void c.offsetWidth; c.classList.add('wiggle');
+      hintMap('Besøk prinsessen på slottet for å få invitasjon!', true);
+      return;
+    }
+    closeMap();
+    if (town.classList.contains('open')) exitTown();
+    startShow();
+  };
+  grid.appendChild(c);
+  $('worldmap').classList.add('on');
+  snd.pop();
+}
 // CSS places upgrade automatically if a town-<id>.png backdrop appears
 STRIP.slice(1).forEach(id => {
   const im = new Image();
@@ -1525,6 +1776,7 @@ const STORYNPC = [
   'Redd byen, prinsesse! Finn diamantene! 💎',
   'Monstrene er livredde for deg! 💪',
   'Stjernediamanten tror på deg! ⭐',
+  'Prinsessen ser etter gjester til ballet! 👸',
 ];
 function updateQuest(){
   const q = $('quest');
@@ -1579,15 +1831,20 @@ function battleMusic(){         // stressful: fast dissonant sawtooth + noise hi
   }, 135);
 }
 function maybeMonster(){
-  if (inBattle || story.stage !== 1 || curP.closeup || !town.classList.contains('open')) return;
+  if (inBattle || story.stage === 0 || story.stage === 2 || curP.closeup || !town.classList.contains('open')) return;
   if (Date.now() - lastBattle < 35000) return;      // breathing room between ambushes
-  if (Math.random() < (story.gems >= STORY_GOAL.gems ? .45 : .25)) setTimeout(startBattle, 400);
+  // after the finale, rare ambushes keep the town alive (+5 gems per win)
+  const chance = story.stage >= 3 ? .15 : story.gems >= STORY_GOAL.gems ? .45 : .25;
+  if (Math.random() < chance) setTimeout(startBattle, 400);
 }
 function startBattle(){
   if (inBattle || curP.closeup) return;
   inBattle = true; lastBattle = Date.now();
   battleHp = 7;
   const m = $('monster');
+  // the defeat animations end in fill:'forwards' (scale 0 / opacity 0) which outranks
+  // inline styles — without this cancel, every battle after the first is invisible
+  m.getAnimations().forEach(a => a.cancel());
   m.textContent = MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
   m.style.transition = 'none';
   m.style.left = (pos.x < 50 ? 94 : 6) + '%';
@@ -1632,7 +1889,18 @@ function monsterBeaten(){
     endBattle();
     if (story.mon === 1 && !story.beat1){
       story.beat1 = 1; saveStory();
-      storyShow(['💪 Du jaget bort et skyggemonster!','Monstrene hvisker:<br>«Pass dere for prinsessen!» 👑'], checkStory);
+      state.unlocked.add('dog'); save(); refreshPet();   // Vaffel joins the team
+      storyShow([
+        '💪 Du jaget bort et skyggemonster!',
+        '🐩 Fiffi: «Så modig du er!<br>Valpen min VAFFEL vil bli med deg!»',
+        '🐶 Vaffel er nå hunden din! Voff!',
+      ], () => {
+        if (!curP.closeup){
+          $('pet').style.transition = 'none'; $('pet').style.display = 'block';
+          placePet(pos.x + 7, Math.max(3, pos.y - 1), -1);
+        }
+        checkStory();
+      });
     } else checkStory();
   }, 800);
 }
@@ -1715,6 +1983,21 @@ $('mute').onclick = () => {
 const bp = new Image();
 bp.onload = () => document.body.classList.add('has-backdrop');
 bp.src = 'assets/backdrop.png';
+
+/* --dw = the doll's live width in px: replaces cqw units (Safari < 16) */
+new ResizeObserver(() => doll.style.setProperty('--dw', doll.clientWidth + 'px')).observe(doll);
+if (!CSS.supports('aspect-ratio','1/1'))   // Safari < 15: derive width from height manually
+  [doll, walker, $('mirrorPan')].forEach(el =>
+    new ResizeObserver(() => { el.style.width = el.clientHeight * 768/1376 + 'px'; }).observe(el));
+
+/* Vaffel the puppy */
+if (story.beat1) state.unlocked.add('dog');   // earned in an earlier session
+function refreshPet(){ $('stagepet').style.display = state.unlocked.has('dog') ? 'block' : 'none'; }
+$('stagepet').onclick = () => {
+  if (!play('bark', .6) && !state.muted){ tone(300, 0, .08, 'square', .2); tone(400, .12, .08, 'square', .2); }
+  sparkle($('stage'), 8);
+};
+refreshModes(); refreshPet();
 
 /* fullscreen (buttons hide themselves where the API is missing, e.g. iPhone Safari) */
 const canFS = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
