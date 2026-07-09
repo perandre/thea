@@ -1708,6 +1708,7 @@ function unlockWorld(id){
     () => { closeMap(); travelTo(id); });
 }
 function openMap(){
+  if (inBattle) return;                 // never cover an active battle with the map
   $('mgems').textContent = state.gems;
   hintMap('Samle 💎 og lås opp nye verdener!');
   const grid = $('mapgrid');
@@ -1832,6 +1833,7 @@ function battleMusic(){         // stressful: fast dissonant sawtooth + noise hi
 }
 function maybeMonster(){
   if (inBattle || story.stage === 0 || story.stage === 2 || curP.closeup || !town.classList.contains('open')) return;
+  if ($('worldmap').classList.contains('on')) return;   // don't ambush behind the map overlay
   if (Date.now() - lastBattle < 35000) return;      // breathing room between ambushes
   // after the finale, rare ambushes keep the town alive (+5 gems per win)
   const chance = story.stage >= 3 ? .15 : story.gems >= STORY_GOAL.gems ? .45 : .25;
