@@ -56,10 +56,6 @@
     padding:7px 14px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(176,39,114,.2)}
   #mute,#resetbtn,.fsbtn{font-size:18px;line-height:1}
   @media(max-width:480px){#townhud .chip{padding:6px 10px;font-size:13px}
-    #mksheet{gap:2px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-    #mksheet .dot{width:34px;height:34px}
-    #mksheet .mkrow{padding:2px 0;gap:5px}
-    #mksheet .mkrow small{width:72px;font-size:12px}
     .sheetbar{margin-bottom:0}
     .sheetbar small{font-size:15px}}
 
@@ -378,14 +374,14 @@
     display:none;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(120,20,80,.3))}
   #pet img,#stagepet img{height:100%;width:auto;display:block}
   /* vanity: all palettes in one big-dot bottom sheet */
-  #mksheet{position:absolute;left:0;right:0;bottom:0;z-index:230;display:flex;flex-direction:column;gap:4px;
-    padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+  #mksheet{position:absolute;left:0;right:0;bottom:0;z-index:230;display:flex;flex-direction:column;gap:2px;
+    padding:8px 14px calc(10px + env(safe-area-inset-bottom));
     background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     border-radius:24px 24px 0 0;box-shadow:0 -10px 40px rgba(176,39,114,.25);
     animation:sheetup .35s cubic-bezier(.34,1.56,.64,1)}
-  #mksheet .mkrow{padding:4px 0}
-  #mksheet .dot{width:48px;height:48px}
-  #mksheet .mkrow small{width:100px;font-size:14px}
+  #mksheet .mkrow{padding:2px 0;gap:3px;flex-wrap:nowrap}
+  #mksheet .dot{width:40px;height:40px}
+  #mksheet .mkrow small{width:72px;font-size:11px;line-height:1.05}
   .sheetbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
   .sheetbar small{font-family:'Fraunces',serif;font-style:italic;font-weight:900;
     font-size:18px;color:var(--deep)}
@@ -735,7 +731,7 @@
 </div>
 
 <script>
-const VERSION = 14;   // bump on every release — shows on the loader + studio corner
+const VERSION = 15;   // bump on every release — shows on the loader + studio corner
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'v' + VERSION);
 
 /* ============ DATA ============ */
@@ -1014,7 +1010,7 @@ function renderMakeup(){
       const el = document.createElement('div');
       el.className = 'mk';
       el.style.cssText = `left:${b.x}%;top:${b.y}%;width:calc(var(--dw) * ${b.w/100});height:calc(var(--dw) * ${b.h/100});
-        background:radial-gradient(ellipse, ${color} 0%, transparent 68%);opacity:.6`;
+        background:radial-gradient(ellipse, ${color} 0%, ${color} 42%, transparent 80%);opacity:.82`;
       doll.appendChild(el);
     });
   });
