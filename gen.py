@@ -47,6 +47,41 @@ JOBS = [
    'is FLOOR-LENGTH and flares out at the very bottom, fully covering and hiding her feet — NO '
    'shoes, sneakers, or feet visible at all, just the hem of the gown pooling on the ground. '
    'Full body visible, no text, no watermark.', None),
+  ('env-ball.png', 'env-main.png',
+   f'{STYLE} A grand royal ballroom at night: soaring arched windows with a moonlit deep-blue '
+   'starry sky, huge glittering crystal chandeliers, warm golden candlelight, a polished cream-and-'
+   'pink marble dance floor with a subtle golden rose pattern, elegant draped curtains, floating '
+   'golden sparkles and bokeh, romantic and magical. The entire lower-center is an open empty dance '
+   'floor with NO people, so two characters can be composited dancing there. Do NOT include any '
+   'arrows, navigation icons, floor symbols, buttons or UI elements anywhere. 16:9.', '16:9'),
+  ('prince.png', 'base.png',
+   'Keep the EXACT art style, glossy storybook toy-doll rendering, large expressive eyes, framing, '
+   'proportions and flat light-gray studio background of the attached reference doll — but draw a '
+   'DIFFERENT character, a BOY not a girl: a charming young fairytale prince with neat brown hair '
+   'and a warm friendly smile, wearing an elegant royal ball outfit (a fitted white-and-gold prince '
+   'jacket with gold epaulettes and buttons, a small gold crown, navy trousers, polished shoes). '
+   'Standing full-body facing forward, arms relaxed at his sides, feet flat on the ground. '
+   'Full body visible, no text, no watermark.', None),
+  ('vaffel.png', 'base.png',
+   'Use the attached image ONLY as an art-style reference (glossy storybook toy rendering, soft '
+   'lighting, flat light-gray studio background). Draw a cute small fluffy toy dog and NO humans: '
+   'a Bichon Bolognese puppy with a PURE WHITE long fluffy cottony coat that stands away from the '
+   'body, a compact sturdy little body, large round dark eyes, a big black nose and black paw pads, '
+   'an adorable happy expression, sitting and facing forward. Centered, whole body visible on a '
+   'flat light-gray studio background. No text, no watermark, no collar tag.', '1:1'),
+  ('npc-eiril.png', 'base.png',
+   'Keep the EXACT art style, glossy storybook toy-doll rendering, large expressive eyes, framing, '
+   'proportions and flat light-gray studio background of the attached reference doll — but draw a '
+   'DIFFERENT character: a beautiful young mermaid with long flowing turquoise-and-lavender hair, a '
+   'shimmering iridescent teal-green fish tail instead of legs, a pearl-and-seashell top, pearl '
+   'jewelry and sea-glitter on her skin, posed gracefully with her tail curving to one side. '
+   'Full body visible, no text, no watermark.', None),
+  ('npc-raggis.png', 'base.png',
+   'Keep the EXACT art style, glossy storybook toy-doll rendering, large expressive eyes, framing, '
+   'proportions and flat light-gray studio background of the attached reference doll — but draw a '
+   'DIFFERENT character: an elegant young princess with golden-blonde hair in an updo, a sparkling '
+   'tiara, a luxurious pastel-pink-and-gold ball gown with puffed sleeves and jewels, and long '
+   'white gloves, in a regal graceful standing pose. Full body visible, no text, no watermark.', None),
 ]
 
 # optional filter: `python3 gen.py look-08 look-10` regenerates only those

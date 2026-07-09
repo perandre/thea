@@ -353,11 +353,12 @@
   #mirrorPan #doll{height:100%}
   #town.closeup #walker,#town.closeup .edge{display:none}
   #town.closeup #mirror{display:block}
-  /* Vaffel the puppy: trots behind the doll in town, naps in the studio */
+  /* Vaffel the Bolognese puppy (assets/cut/vaffel.png): trots behind the doll in town, naps in the studio */
   #pet{position:absolute;line-height:1;pointer-events:none;display:none;
     filter:drop-shadow(0 4px 6px rgba(90,23,64,.4))}
-  #stagepet{position:absolute;left:7%;bottom:5%;font-size:min(9vmin,60px);z-index:3;cursor:pointer;
+  #stagepet{position:absolute;left:6%;bottom:4%;height:min(17vmin,132px);z-index:3;cursor:pointer;
     display:none;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(120,20,80,.3))}
+  #pet img,#stagepet img{height:100%;width:auto;display:block}
   /* vanity: all palettes in one big-dot bottom sheet */
   #mksheet{position:absolute;left:0;right:0;bottom:0;z-index:230;display:flex;flex-direction:column;gap:4px;
     padding:14px 16px calc(14px + env(safe-area-inset-bottom));
@@ -531,6 +532,36 @@
     text-shadow:0 2px 10px rgba(90,23,64,.8)}
   #nvdone{position:relative;z-index:2}
 
+  /* ================= ROYAL BALL (finale) ================= */
+  #ball{position:fixed;inset:0;z-index:45;display:none;overflow:hidden}
+  #ball.on{display:block}
+  /* env-ball.png over a gradient fallback so it still works if the art is missing */
+  #ballroom{position:absolute;inset:0;
+    background:url(assets/env-ball.png) center/cover no-repeat,
+      linear-gradient(180deg,#2c163f 0%,#5b2a6e 48%,#a86fa0 100%)}
+  #ballroom::after{content:'';position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 70% 50% at 50% 78%, rgba(255,225,160,.28), transparent 70%)}
+  /* the pair sway together like a slow waltz */
+  #ballpair{position:absolute;left:50%;bottom:5%;height:60%;z-index:2;
+    display:flex;align-items:flex-end;justify-content:center;gap:0;
+    transform:translateX(-50%);transform-origin:bottom center;
+    animation:waltz 3.6s ease-in-out infinite}
+  @keyframes waltz{0%,100%{transform:translateX(-53%) rotate(-3deg)}50%{transform:translateX(-47%) rotate(3deg)}}
+  #princeSlot,#ballDollSlot{position:relative;height:100%;display:flex;align-items:flex-end}
+  #ballDollSlot{perspective:900px}
+  #princeSlot{margin-right:-9%}
+  #princeSlot img{height:94%;width:auto;display:block;
+    filter:drop-shadow(0 14px 18px rgba(50,8,44,.55));animation:sway1 3.6s ease-in-out infinite}
+  #ballDollSlot #doll{height:100%;filter:drop-shadow(0 14px 18px rgba(50,8,44,.55));animation:sway2 3.6s ease-in-out infinite}
+  @keyframes sway1{0%,100%{transform:rotate(2deg)}50%{transform:rotate(-2deg)}}
+  @keyframes sway2{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+  #balltext{position:absolute;top:7%;left:0;right:0;z-index:3;text-align:center;padding:0 16px;pointer-events:none}
+  #balltitle{font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+    font-size:clamp(26px,6vw,58px);color:#fff;text-shadow:0 0 24px var(--pink),0 4px 0 var(--deep)}
+  #ballmsg{margin-top:8px;font-weight:700;font-size:clamp(15px,3vw,22px);color:#ffe9f4;
+    text-shadow:0 2px 10px rgba(50,8,44,.85)}
+  #balldone{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);z-index:4}
+
   /* ================= PORTRAIT ================= */
   @media (orientation:portrait){
     #app{flex-direction:column}
@@ -556,7 +587,7 @@
     <div class="decor glow" style="top:14%;left:10%"></div>
     <div class="decor glow" style="top:10%;right:12%"></div>
     <div id="dollSlot"><div id="doll"><img id="dollimg" alt=""></div></div>
-    <span id="stagepet" title="Vaffel">🐶</span>
+    <span id="stagepet" title="Vaffel"><img src="assets/cut/vaffel.png" alt="Vaffel"></span>
     <div id="lookname"></div>
     <span class="ver"></span>
   </div>
@@ -594,7 +625,7 @@
   <button class="edge" id="goL">❮</button>
   <button class="edge" id="goR">❯</button>
   <div id="walker"><div id="flip"></div></div>
-  <span id="pet">🐕</span>
+  <span id="pet"><img src="assets/cut/vaffel.png" alt="Vaffel"></span>
   <div id="coach">Trykk der du vil gå 👆</div>
   <div id="mirror"><div id="mirrorPan"></div></div>
   <div id="battle">
@@ -654,6 +685,19 @@
   <button class="bigbtn" id="nvdone" style="display:none">⭐ Tilbake</button>
 </div>
 
+<div id="ball">
+  <div id="ballroom"></div>
+  <div id="ballpair">
+    <span id="princeSlot"><img id="princeimg" alt=""></span>
+    <span id="ballDollSlot"></span>
+  </div>
+  <div id="balltext">
+    <h2 id="balltitle">Det kongelige ballet</h2>
+    <p id="ballmsg"></p>
+  </div>
+  <button class="bigbtn" id="balldone" style="display:none">Tilbake</button>
+</div>
+
 <div id="loader">
   <h1>Theas <span>Stjerneeventyr</span></h1>
   <p id="loadsub">Mote · magi · et helt eventyr</p>
@@ -664,7 +708,7 @@
 </div>
 
 <script>
-const VERSION = 6;   // bump on every release — shows on the loader + studio corner
+const VERSION = 7;   // bump on every release — shows on the loader + studio corner
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'v' + VERSION);
 
 /* ============ DATA ============ */
@@ -752,7 +796,7 @@ function noise(t0, dur, vol=.25, freq=1400){
    falls back to the WebAudio synth below until its file has loaded */
 const sfx = {};
 ['pop','chime','buy','fanfare','cheer','bark','neigh','splash','cute','roar',
- 'music-studio','music-town','music-runway','music-battle','music-nirvana',
+ 'music-studio','music-town','music-runway','music-battle','music-nirvana','music-ball',
  'amb-park','amb-strand','amb-cafe'].forEach(n => {
   const a = new Audio();
   a.addEventListener('canplaythrough', () => {
@@ -784,8 +828,9 @@ const snd = {
 const MELODY = [523,659,784,1047,988,784,880,659];
 const BASSLN = [262,220,175,196];
 let musicTimer = null, mstep = 0, musicEl = null, musicTrack = '';
+let inBall = false, ballSynth = null;   // royal-ball finale state (see openBall)
 function startMusic(){
-  if (state.muted || inBattle || inNirvana) return;   // those run their own tracks
+  if (state.muted || inBattle || inNirvana || inBall) return;   // those run their own tracks
   const want = document.getElementById('runway').classList.contains('open') ? 'music-runway'
              : document.getElementById('town').classList.contains('open') ? 'music-town' : 'music-studio';
   if (sfx[want]){
@@ -807,6 +852,7 @@ function startMusic(){
 }
 function stopMusic(){
   clearInterval(musicTimer); musicTimer = null;
+  clearInterval(ballSynth); ballSynth = null;
   musicEl && musicEl.pause(); musicEl = null; musicTrack = '';
 }
 document.addEventListener('pointerdown', () => {
@@ -1157,17 +1203,9 @@ function closeRunway(){
   dollSlot.appendChild(doll);                   // doll back to the studio
   startMusic();                                 // back to the studio track
 }
-$('showbtn').onclick = () => {
-  if (state.unlocked.has('ball')) return startShow();
-  snd.no();
-  storyShow(['Moteshowet ER det kongelige ballet!','Besøk prinsessen på slottet<br>for å få invitasjon! 👸']);
-};
-function refreshModes(){   // town is the main mode until the ball is unlocked
-  const locked = !state.unlocked.has('ball');
-  $('showbtn').classList.toggle('locked', locked);
-  $('showbtn').innerHTML = locked ? '🔒 Moteshow' : 'Moteshow!';
-  $('townbtn').classList.toggle('primary', locked);
-}
+// the catwalk moteshow is its own fun "show off your outfit" activity, always open;
+// the romantic royal ball (the real climax) lives on the map, gated by the invitation
+$('showbtn').onclick = startShow;
 $('againbtn').onclick = () => {
   $('result').classList.remove('show');
   slot.classList.remove('walking'); void slot.offsetWidth;
@@ -1261,8 +1299,6 @@ $('closephoto').onclick = () => $('photo').classList.remove('show');
 const SCENES = {
   grove: {id:'grove', name:'🛍️ Mystic Grove', env:'env-main', max:26,
    items:[{x:34,y:6},{x:56,y:18},{x:74,y:5}],
-   npc:{e:'🐩',name:'Fiffi',x:46,y:9,s:11,snd:'bark',lines:[
-     'Voff! Du er byens fineste! 🐾','Voff voff! For en stil! 💖','Kan jeg få autografen din? ✨']},
    amb:[{x:24,y:62},{x:78,y:70}],
    hots:[
      {x:10,w:13,y:15,h:50,badge:'👗',walk:[19,8],to:'butikk'},
@@ -1274,7 +1310,7 @@ const SCENES = {
   },
   cafe: {id:'cafe', name:'🧁 Stardust Café', env:'env-cafe', max:18, exitTo:'grove', sound:'amb-cafe',
    items:[{x:56,y:6},{x:88,y:14}],
-   npc:{e:'🐰',name:'Kanel',x:80,y:10,s:10,snd:'cute',lines:[
+   npc:{e:'🐰',name:'Kanel',x:80,y:10,s:14,snd:'cute',lines:[
      'Velkommen til Stardust! 🧁','Milkshaken er magisk i dag! 🥤✨','Du lukter jordbær og stjerner! 🍓']},
    amb:[{x:10,y:70},{x:90,y:75},{x:50,y:85}],
    hots:[
@@ -1287,7 +1323,7 @@ const SCENES = {
   },
   butikk: {id:'butikk', name:'💎 Diamond & Velvet', env:'env-store', max:26, exitTo:'grove',
    items:[{x:50,y:5},{x:66,y:18}],
-   npc:{e:'💁‍♀️',name:'Sofia',x:58,y:14,s:10,lines:[
+   npc:{e:'💁‍♀️',name:'Sofia',x:58,y:14,s:14,lines:[
      'Velkommen! Prøv alt du vil! 💖','Nye kjoler på stativet der! ✨','Du har SÅ god smak!']},
    amb:[{x:60,y:78},{x:22,y:72}],
    hots:[
@@ -1315,7 +1351,7 @@ const SCENES = {
      {e:'🦆',x:38,y:28,s:6},
    ],
    items:[{x:42,y:8},{x:58,y:27},{x:80,y:7},{x:28,y:22,e:'🌷'},{x:63,y:15,e:'🌷'}],
-   npc:{e:'🦄',name:'Stjerne',x:14,y:7,s:14,snd:'neigh',lines:[
+   npc:{e:'🦄',name:'Stjerne',x:14,y:7,s:20,snd:'neigh',lines:[
      'Wow! Du glitrer mer enn hornet mitt! ✨','Vil du ri på regnbuen min? 🌈','Knegg! Så fin du er i dag! 💜']},
   },
   strand: {id:'strand', name:'🏖️ Stranden', sound:'amb-strand',
@@ -1326,8 +1362,8 @@ const SCENES = {
      {e:'🦀',x:30,y:5,s:5},
    ],
    items:[{x:18,y:8},{x:50,y:22},{x:88,y:10},{x:44,y:8,e:'🐚'}],
-   npc:{e:'🧜‍♀️',name:'Perla',x:62,y:29,s:13,snd:'splash',lines:[
-     'Plask! Du er finere enn en perle! 🐚','Havet hvisker om stilen din! 🌊','Bli med og syng! La-la-laaa! 🎶']},
+   npc:{img:'npc-eiril',name:'Eiril',x:64,y:20,s:34,snd:'splash',lines:[
+     'Plask! Du er finere enn en perle, Thea! 🐚','Havet hvisker om stilen din! 🌊','Bli med og syng! La-la-laaa! 🎶']},
   },
   slott: {id:'slott', name:'🏰 Slottet',
    bg:'linear-gradient(180deg,#e8c9ff 0%,#ffd6f0 58%,#c9a0e8 66%,#e0bdf4 68%,#d2adf0 100%)',
@@ -1336,8 +1372,8 @@ const SCENES = {
      {e:'⭐',x:70,y:74,s:4},
    ],
    items:[{x:24,y:7},{x:70,y:25},{x:44,y:12},{x:16,y:18,e:'🌹'},{x:82,y:12,e:'🌹'}],
-   npc:{e:'👸',name:'Prinsesse Rosa',x:66,y:8,s:13,lines:[
-     'Velkommen til slottet mitt! 👑','Du MÅ komme på ballet i kveld! 💃','Så elegant! Helt kongelig! 🌹']},
+   npc:{img:'npc-raggis',name:'Prinsesse Ræggis',x:70,y:6,s:38,lines:[
+     'Velkommen til slottet mitt, Thea! 👑','Du MÅ komme på ballet i kveld! 💃','Så elegant! Helt kongelig! 🌹']},
   },
 };
 const STRIP = ['grove','park','strand','slott'];   // places linked by the edge arrows
@@ -1369,11 +1405,11 @@ function placeDoll(x, y){
   walker.style.zIndex = Math.round(200 - y * 2);
 }
 let petTimer = null, petX = 50;
-function placePet(x, y, dir){          // Vaffel 🐕 trots a step behind
+function placePet(x, y, dir){          // Vaffel trots a step behind
   const pet = $('pet');
   pet.style.left = x + '%';
   pet.style.bottom = y + '%';
-  pet.style.fontSize = (7 * depth(y)).toFixed(1) + 'vmin';
+  pet.style.height = (14 * depth(y)).toFixed(1) + 'vmin';
   pet.style.zIndex = Math.round(200 - y * 2);
   pet.style.transform = `translateX(-50%)${dir > 0 ? ' scaleX(-1)' : ''}`;
   petX = x;
@@ -1406,7 +1442,7 @@ function walkTo(x, y, cb, system){
     petTimer = setTimeout(() => {    // the puppy reacts a beat later
       const pet = $('pet');
       pet.style.display = 'block';
-      pet.style.transition = `left ${d}ms linear, bottom ${d}ms linear, font-size ${d}ms linear`;
+      pet.style.transition = `left ${d}ms linear, bottom ${d}ms linear, height ${d}ms linear`;
       placePet(x + (x > 50 ? -7 : 7), Math.max(3, y - 1), x < petX ? -1 : 1);
     }, 240);
   }
@@ -1454,14 +1490,14 @@ function greetNpc(){
     line += ' <b style="color:var(--gold)">+2 💎</b>';
     snd.fanfare(); sparkle(town, 14);
   } else snd.heart();
-  bubble(`<b>${n.name}:</b> ${line}`, n.x, n.y + n.s + 8);
+  bubble(`<b>${n.name}:</b> ${line}`, n.x, Math.min(n.y + (n.img ? 30 : n.s + 8), 60));
   if (p.id === 'slott' && !state.unlocked.has('ball')){   // the princess invites you
-    state.unlocked.add('ball'); save(); refreshModes();
+    state.unlocked.add('ball'); save();
     snd.fanfare(); confetti(40, town);
     storyShow([
-      '👸 Prinsesse Rosa: «Endelig!<br>DU må komme på det kongelige ballet!»',
+      'Prinsesse Ræggis: «Endelig, Thea!<br>Du MÅ komme på det kongelige ballet!»',
       '👑 INVITASJON MOTTATT!',
-      'Det kongelige ballet er åpnet!<br>Du finner det på kartet 🗺️',
+      'Ballet er åpnet! Du finner det<br>nederst på kartet 🗺️',
     ]);
   }
 }
@@ -1593,8 +1629,16 @@ function showScene(id, from){
     });
     if (p.npc){
       const n = p.npc, ne = document.createElement('span');
-      ne.id = 'npcEl'; ne.textContent = n.e;
-      ne.style.cssText = `left:${n.x}%;bottom:${n.y}%;font-size:${n.s}vmin;z-index:${Math.round(200-n.y*2)}`;
+      ne.id = 'npcEl';
+      ne.style.cssText = `left:${n.x}%;bottom:${n.y}%;z-index:${Math.round(200-n.y*2)}`;
+      if (n.img){   // real character art (cutout) — falls back to the raw png
+        ne.style.height = n.s + 'vmin';
+        ne.innerHTML = `<img src="assets/cut/${n.img}.png" alt="" style="height:100%;width:auto;display:block"
+          onerror="this.onerror=null;this.src='assets/${n.img}.png'">`;
+      } else {
+        ne.textContent = n.e;
+        ne.style.fontSize = n.s + 'vmin';
+      }
       ne.onclick = () => walkTo(n.x + (pos.x < n.x ? -10 : 10), Math.min(n.y, 30), greetNpc);
       sceneEl.appendChild(ne);
     }
@@ -1700,8 +1744,8 @@ $('mapbtn').onclick = () => openMap();
 const WORLDS = [
   {id:'grove',  sub:'Butikk, kafé og sminkebord'},
   {id:'park',   sub:'Her bor enhjørningen Stjerne'},
-  {id:'strand', sub:'Her bor havfruen Perla'},
-  {id:'slott',  sub:'Prinsesse Rosa venter på deg'},
+  {id:'strand', sub:'Her bor havfruen Eiril'},
+  {id:'slott',  sub:'Prinsesse Ræggis venter på deg'},
 ];
 function hintMap(txt, alert){
   const h = $('maphint');
@@ -1753,24 +1797,24 @@ function openMap(){
     };
     grid.appendChild(c);
   });
-  // the royal ball = the runway, presented as the final world to unlock
+  // the royal ball = the romantic finale, the final card to unlock
   const ball = state.unlocked.has('ball');
   const c = document.createElement('div');
   c.className = 'wcard' + (ball ? '' : ' locked');
   c.innerHTML =
-    `<div class="wthumb" style="background:radial-gradient(ellipse 70% 60% at 50% 0%,#4a1140,#1b0517)">💃</div>` +
+    `<div class="wthumb" style="background:url(assets/env-ball.png) center/cover no-repeat,radial-gradient(ellipse 70% 60% at 50% 0%,#4a1140,#1b0517)"></div>` +
     (ball ? '' : '<span class="wlock">🔒<em>Trenger invitasjon</em></span>') +
-    `<b>Det kongelige ballet</b><small>${ball ? 'Gå catwalken i finstasen!' : 'Prinsessen deler ut invitasjoner'}</small>`;
+    `<b>Det kongelige ballet</b><small>${ball ? 'Dans med drømmeprinsen!' : 'Prinsessen deler ut invitasjoner'}</small>`;
   c.onclick = () => {
     if (!ball){
       snd.no();
       c.classList.remove('wiggle'); void c.offsetWidth; c.classList.add('wiggle');
-      hintMap('Besøk prinsessen på slottet for å få invitasjon!', true);
+      hintMap('Besøk prinsesse Ræggis på slottet for å få invitasjon!', true);
       return;
     }
     closeMap();
     if (town.classList.contains('open')) exitTown();
-    startShow();
+    openBall();
   };
   grid.appendChild(c);
   $('worldmap').classList.add('on');
@@ -1910,8 +1954,8 @@ function monsterBeaten(){
       state.unlocked.add('dog'); save(); refreshPet();   // Vaffel joins the team
       storyShow([
         '💪 Du jaget bort et skyggemonster!',
-        '🐩 Fiffi: «Så modig du er!<br>Valpen min VAFFEL vil bli med deg!»',
-        '🐶 Vaffel er nå hunden din! Voff!',
+        'Bak skyggen satt en liten, redd hvit valp …',
+        'Du reddet Vaffel! Nå følger han deg overalt 🐾',
       ], () => {
         if (!curP.closeup){
           $('pet').style.transition = 'none'; $('pet').style.display = 'block';
@@ -1988,6 +2032,83 @@ $('nvdone').onclick = () => {
   startMusic();
 };
 
+/* ============ ROYAL BALL: the romantic finale ============ */
+let ballHearts = null;
+function openBall(){
+  if (!localStorage.getItem('thea-ball-seen')){        // first time: meet the prince
+    localStorage.setItem('thea-ball-seen', '1');
+    storyShow([
+      'Thea ankommer det store, kongelige ballet ✨',
+      'Lysekronene glitrer og musikken spiller …',
+      'En sjarmerende prins bukker dypt:<br>«Thea — vil du danse med meg?» 🤴',
+      'Thea rekker frem hånden.<br>Nå kan ballet begynne! 💛',
+    ], startBallDance);
+  } else startBallDance();
+}
+function startBallDance(){
+  inBall = true;
+  doll.classList.remove('zoom');
+  if (au().resume) au().resume();
+  const pi = $('princeimg');
+  pi.onerror = () => { pi.onerror = null; pi.src = 'assets/prince.png'; };   // raw if not cut yet
+  pi.src = 'assets/cut/prince.png';
+  $('ballDollSlot').appendChild(doll);
+  $('ballmsg').innerHTML = 'Thea danser med drømmeprinsen 💛';
+  $('ball').classList.add('on');
+  $('balldone').style.display = '';
+  ballMusic();
+  snd.fanfare(); play('cheer', .4);
+  confetti(70, $('ball'));
+  clearInterval(ballHearts);
+  ballHearts = setInterval(() => {
+    const s = document.createElement('span');
+    s.className = 'heart';
+    s.textContent = ['💛','💖','✨','💕','🌹'][Math.floor(Math.random() * 5)];
+    s.style.cssText = `left:${14 + Math.random()*72}%;top:${34 + Math.random()*48}%;font-size:${22 + Math.random()*26}px`;
+    $('ball').appendChild(s); setTimeout(() => s.remove(), 1150);
+  }, 260);
+}
+function ballMusic(){
+  stopMusic(); setAmbience();
+  if (state.muted) return;
+  const track = sfx['music-ball'] || sfx['music-nirvana'] || sfx['music-runway'];  // drop in music-ball.mp3 to upgrade
+  if (track){
+    musicEl = track.cloneNode();
+    musicEl.loop = true; musicEl.volume = .45;
+    musicEl.play().catch(()=>{});
+    musicTrack = 'ball';
+    return;
+  }
+  // gentle 3/4 waltz fallback: soft bass on the downbeat, triad tones on beats 2 & 3
+  const chords = [[131,262,330],[147,294,370],[110,220,277],[98,196,247]];
+  let step = 0;
+  ballSynth = setInterval(() => {
+    const ch = chords[Math.floor(step / 3) % 4];
+    if (step % 3 === 0){ tone(ch[0], 0, .6, 'sine', .07); tone(ch[1], 0, .5, 'triangle', .04); }
+    else tone(ch[step % 3 === 2 ? 2 : 1], 0, .4, 'triangle', .04);
+    step++;
+  }, 340);
+}
+$('balldone').onclick = () => {
+  inBall = false;
+  clearInterval(ballHearts); ballHearts = null;
+  stopMusic();
+  $('ball').classList.remove('on');
+  dollSlot.appendChild(doll);                          // Thea returns to the studio
+  startMusic();
+};
+$('ball').addEventListener('pointerdown', e => {       // tap to shower hearts + a twirl
+  if (!inBall || e.target.closest('#balldone')) return;
+  const r = $('ball').getBoundingClientRect();
+  const h = document.createElement('span');
+  h.className = 'heart';
+  h.textContent = ['💛','💖','🌹','✨'][Math.floor(Math.random() * 4)];
+  h.style.cssText = `left:${(e.clientX-r.left)/r.width*100}%;top:${(e.clientY-r.top)/r.height*100}%;font-size:30px`;
+  $('ball').appendChild(h); setTimeout(() => h.remove(), 1150);
+  snd.heart();
+  doll.animate([{transform:'rotateY(0)'},{transform:'rotateY(360deg)'}], {duration:750, easing:'ease-in-out'});
+});
+
 /* ============ MISC ============ */
 $('mute').textContent = state.muted ? '🔇' : '🔊';
 $('mute').onclick = () => {
@@ -2015,7 +2136,7 @@ $('stagepet').onclick = () => {
   if (!play('bark', .6) && !state.muted){ tone(300, 0, .08, 'square', .2); tone(400, .12, .08, 'square', .2); }
   sparkle($('stage'), 8);
 };
-refreshModes(); refreshPet();
+refreshPet();
 
 /* fullscreen (buttons hide themselves where the API is missing, e.g. iPhone Safari) */
 const canFS = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
