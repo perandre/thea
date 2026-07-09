@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#ff4fa3">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
 <title>Theas Stjerneeventyr</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -220,11 +221,15 @@
     clip-path:polygon(46% 0, 54% 0, 100% 100%, 0 100%);transform-origin:top center;
     animation:sway 3.4s ease-in-out infinite alternate}
   @keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+  /* left:0;right:0 + margin auto centers it — throb animates transform:scale, which
+     would otherwise wipe out a translateX(-50%) and shove the pill off-centre */
   #hint{
-    position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:7;
-    color:#ffd9ec;font-weight:700;font-size:clamp(14px,2vw,20px);
-    text-shadow:0 2px 12px rgba(0,0,0,.6);animation:throb 1.4s ease-in-out infinite;
-    pointer-events:none;white-space:nowrap;
+    position:absolute;top:9%;left:0;right:0;margin-inline:auto;width:max-content;z-index:7;
+    color:var(--deep);font-weight:900;font-size:clamp(14px,2.4vw,22px);
+    background:rgba(255,255,255,.94);border:3px solid var(--blush);border-radius:999px;
+    padding:9px 20px;max-width:92%;text-align:center;white-space:normal;
+    box-shadow:0 10px 30px rgba(176,39,114,.5);animation:throb 1s ease-in-out infinite;
+    pointer-events:none;
   }
   #runwaySlot{
     position:absolute;bottom:7%;left:50%;height:72%;z-index:3;
@@ -319,10 +324,12 @@
   #walker{position:absolute;height:46%;aspect-ratio:768/1376;transform-origin:50% 100%}
   #flip{width:100%;height:100%;transition:transform .28s}
   #walker.walking #doll{animation:strut .45s ease-in-out infinite alternate}
-  .edge{position:absolute;top:calc(50% - min(48px,7.5vmin));z-index:215;
-    width:min(96px,15vmin);height:min(96px,15vmin);border-radius:50%;
+  /* sit above the painted door band (doors span ~35–85% from top) so the locked
+     gate doesn't crowd the Sminke/Butikk doorways at the scene edges */
+  .edge{position:absolute;top:19%;z-index:215;
+    width:min(78px,12.5vmin);height:min(78px,12.5vmin);border-radius:50%;
     display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-size:min(44px,7vmin);font-weight:900;color:#fff;line-height:1;
+    font-size:min(38px,6vmin);font-weight:900;color:#fff;line-height:1;
     background:linear-gradient(140deg,var(--pink),#ff2d8f 55%,var(--gold));
     border:4px solid #fff;text-shadow:0 3px 8px rgba(90,23,64,.45);
     box-shadow:0 10px 28px rgba(255,45,143,.55),0 0 0 7px rgba(255,255,255,.22);
@@ -374,6 +381,15 @@
   #mksheet .mkrow{padding:4px 0}
   #mksheet .dot{width:48px;height:48px}
   #mksheet .mkrow small{width:100px;font-size:14px}
+  .sheetbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+  .sheetbar small{font-family:'Fraunces',serif;font-style:italic;font-weight:900;
+    font-size:18px;color:var(--deep)}
+  .sheetback,.sheetclose{border:none;cursor:pointer;color:#fff;font-weight:900;
+    background:linear-gradient(140deg,var(--pink),#ff2d8f);
+    box-shadow:0 6px 16px rgba(255,45,143,.45)}
+  .sheetback{padding:9px 18px;border-radius:999px;font-size:16px}
+  .sheetclose{position:absolute;top:10px;right:12px;z-index:2;
+    width:40px;height:40px;border-radius:50%;font-size:20px;line-height:1}
   /* boutique rack: bottom sheet of unlocked looks */
   #racksheet{position:absolute;left:0;right:0;bottom:0;z-index:230;display:flex;gap:10px;
     padding:12px 14px calc(12px + env(safe-area-inset-bottom));overflow-x:auto;
@@ -654,7 +670,7 @@
   <div class="spot" style="left:6%"></div>
   <div class="spot" style="right:6%;animation-delay:-1.7s"></div>
   <div id="catwalk"></div>
-  <div id="hint">Trykk for å heie! 💖</div>
+  <div id="hint">👆 TRYKK OVERALT for å heie! Flere hjerter = flere 💎</div>
   <div id="runwaySlot"></div>
   <div id="audience"></div>
   <div class="curtain" id="curtL"></div>
@@ -714,7 +730,7 @@
 </div>
 
 <script>
-const VERSION = 10;   // bump on every release — shows on the loader + studio corner
+const VERSION = 11;   // bump on every release — shows on the loader + studio corner
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'v' + VERSION);
 
 /* ============ DATA ============ */
@@ -801,8 +817,11 @@ function noise(t0, dur, vol=.25, freq=1400){
 /* real sounds from assets/sfx/*.mp3 (see CREDITS.txt there) — every effect
    falls back to the WebAudio synth below until its file has loaded */
 const sfx = {};
-['pop','chime','buy','fanfare','cheer','bark','neigh','splash','cute','roar',
- 'music-studio','music-town','music-runway','music-battle','music-nirvana','music-ball',
+// ponytail: only list files that actually ship — every effect not here uses its
+// WebAudio synth fallback. Add the name back when you drop the matching .mp3 in
+// (missing: roar, music-battle, music-nirvana, music-ball — avoids release 404s).
+['pop','chime','buy','fanfare','cheer','bark','neigh','splash','cute',
+ 'music-studio','music-town','music-runway',
  'amb-park','amb-strand','amb-cafe'].forEach(n => {
   const a = new Audio();
   a.addEventListener('canplaythrough', () => {
@@ -1469,7 +1488,7 @@ function walkTo(x, y, cb, system){
   clearTimeout(walkTimer);
   walkTimer = setTimeout(() => {
     walker.classList.remove('walking');
-    checkPickups();
+    if (!system) checkPickups();     // entry auto-walk mustn't grab gems before the quest starts
     cb ? cb() : maybeMonster();      // surprise ambush only on free walks
   }, d);
   if (state.unlocked.has('dog') && !curP.closeup){
@@ -1561,9 +1580,20 @@ function doHot(h){
       bubble('Slurp! 🥤💫', 24, 40);
     }
   }
-  if (h.act === 'door'){  // ponytail: teaser until an env-cafe interior asset exists
-    snd.chime(); sparkle(town, 8);
-    bubble('🛎️ Pling! Psst … åpner snart! 🍰', 50, 78);
+  if (h.act === 'door'){  // bakeriet: a fresh treat — first visit gives a gem, then hearts
+    if (!greet.ids.includes('bakeri')){
+      greet.ids.push('bakeri');
+      localStorage.setItem('thea-greet', JSON.stringify(greet));
+      state.gems++; save(); setGems(); questGems(1);
+      floatUp('+1 💎', 50, 74);
+      snd.fanfare(); sparkle(town, 14);
+      bubble('🛎️ Pling! Fersk bolle rett fra ovnen! 🍰✨', 50, 78);
+    } else {
+      const treats = ['🧁','🍰','🍪','🥐','🍩'];
+      snd.chime(); sparkle(town, 8);
+      floatUp(treats[Math.floor(Math.random()*treats.length)], 50, 74);
+      bubble('Mmm, deilig! 🍰💖', 50, 78);
+    }
   }
   if (h.act === 'wish'){
     if (!greet.ids.includes('wish')){
@@ -1585,6 +1615,15 @@ function mkSheet(){
   closeSheet();
   const sh = document.createElement('div');
   sh.id = 'mksheet';
+  // the sheet fills the bottom (covering the painted Tilbake hotspot) so it carries its own exit
+  const bar = document.createElement('div');
+  bar.className = 'sheetbar';
+  bar.innerHTML = '<small>💄 Sminke</small>';
+  const back = document.createElement('button');
+  back.className = 'sheetback'; back.textContent = '← Tilbake';
+  back.onclick = () => { snd.pop(); enterScene(curP.exitTo || 'grove'); };
+  bar.appendChild(back);
+  sh.appendChild(bar);
   MAKEUP.forEach(m => {
     const row = document.createElement('div');
     row.className = 'mkrow';
@@ -1613,6 +1652,10 @@ function openRack(){
   closeSheet();
   const sh = document.createElement('div');
   sh.id = 'racksheet';
+  const close = document.createElement('button');
+  close.className = 'sheetclose'; close.textContent = '✕';
+  close.title = 'Lukk'; close.onclick = () => { snd.pop(); closeSheet(); };
+  sh.appendChild(close);
   LOOKS.filter(l => l.ok).forEach(l => {
     const c = document.createElement('div');
     c.className = 'card' + (state.look === l ? ' on' : '');
