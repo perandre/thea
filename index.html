@@ -55,6 +55,13 @@
   .chip{background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-radius:999px;
     padding:7px 14px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(176,39,114,.2)}
   #mute,#resetbtn,.fsbtn{font-size:18px;line-height:1}
+  @media(max-width:480px){#townhud .chip{padding:6px 10px;font-size:13px}
+    #mksheet{gap:2px;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+    #mksheet .dot{width:34px;height:34px}
+    #mksheet .mkrow{padding:2px 0;gap:5px}
+    #mksheet .mkrow small{width:72px;font-size:12px}
+    .sheetbar{margin-bottom:0}
+    .sheetbar small{font-size:15px}}
 
   /* CSS dressing-room décor (hidden if a real backdrop.png exists) */
   .decor{position:absolute;pointer-events:none}
@@ -318,9 +325,7 @@
     display:flex;justify-content:space-between;align-items:center;gap:10px}
   /* clear iPadOS fullscreen ✕ (top-left) — only while actually in fullscreen */
   body.fs #townhud>span:first-child,body.fs #title{margin-left:52px}
-  #tplace{font-family:'Fraunces',serif;font-style:italic;font-weight:900;
-    font-size:clamp(20px,3vw,34px);color:var(--deep);
-    text-shadow:0 2px 0 #fff,0 6px 18px rgba(176,39,114,.35);pointer-events:none}
+  #tplace{display:none}
   #walker{position:absolute;height:46%;aspect-ratio:768/1376;transform-origin:50% 100%}
   #flip{width:100%;height:100%;transition:transform .28s}
   #walker.walking #doll{animation:strut .45s ease-in-out infinite alternate}
@@ -730,7 +735,7 @@
 </div>
 
 <script>
-const VERSION = 11;   // bump on every release — shows on the loader + studio corner
+const VERSION = 13;   // bump on every release — shows on the loader + studio corner
 document.querySelectorAll('.ver').forEach(e => e.textContent = 'v' + VERSION);
 
 /* ============ DATA ============ */
